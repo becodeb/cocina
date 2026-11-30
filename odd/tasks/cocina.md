@@ -39,9 +39,9 @@ The teacher wants something more recreational than Programitos for the last clas
 - Deploy: Coolify at coolify.becode.com.ar. The `*.becode.com.ar` wildcard already points there.
 
 ## Tasks
-- [ ] T1 Server: static files, rooms, SSE state, actions, schedule. Dockerfile and compose.
-- [ ] T2 Kitchen client: drawings library (crayon SVG) plus counter, oven, repeat machine, memory, robot, fruit belt, pattern, table rewards, coop events.
-- [ ] T3 Projector page and teacher controls.
+- [x] T1 Server: static files, rooms, SSE state, actions, schedule. (The Dockerfile is the parent's, 497a4a2; compose is still pending under T4.)
+- [x] T2 Kitchen client: drawings library (crayon SVG) plus counter, oven, repeat machine, memory, robot, fruit belt, pattern, table rewards, coop events.
+- [x] T3 Projector page and teacher controls.
 - [ ] T4 Deploy to cocina.becode.com.ar and run a check against the live site.
 
 ## Route
@@ -57,6 +57,21 @@ TDD: off. The project has no test setup and the user did not ask for one.
 
 ## Progress
 - 2026-11-30: scope and style approved; feature document created.
+- 2026-11-30: T1–T3 done in 45289f1 (server), 121542d (kitchen) and 7ee90de (board).
+  - Evidence: `node --check` passes on all JS files.
+  - A local e2e run (Playwright with system Chromium, 1280x720) did all of the following:
+    - Opened the board and the teacher started the class.
+    - Two kitchens joined: fox with 2 kids and frog with 3.
+    - Fox played 17 orders through the teacher's phase jumps, covering counter, oven, repeat machine, memory, robot and fruit belt.
+    - Giant cake: fox's floor reached the board over SSE (`event.done` was `["fox"]`).
+    - Mice overlay appeared.
+    - All at once: holding both buttons together reached the board (`done` was `["fox"]`).
+    - Hands up and the final screen showed up. The board counted 17 plates.
+    - No page errors.
+  - The pattern station was forced through the test hook and played: a wrong tap counted as a mistake and the order completed.
+  - Screenshots of every station and overlay were reviewed for overlaps, which were fixed.
+  - Not verified: real multi-touch on a touch screen, sound on real speakers, and slow school computers (crayon SVG filters can be heavy on them).
+- Teacher takeover: a second browser can take the room from the board's teacher panel ("Manejar la clase desde esta compu").
 
 ## Next step
-T1–T3 with the writer.
+T4: deploy (compose plus Coolify app) and run the live check.
