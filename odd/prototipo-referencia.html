@@ -1,0 +1,983 @@
+<title>La cocina de 1ro</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Layout: the kitchen (one touch computer, split between 2-3 kids) is the main thing; the projector hall and the teacher's buttons sit below.
+   One bright, warm look on purpose: it is a kids' game and projectors wash out dark screens. */
+:root {
+  color-scheme: light;
+  --page: #fff4e6;
+  --ink: #2b2257;
+  --muted: #6d678c;
+  --card: #ffffff;
+  --line: #efe2cc;
+  --tile-a: #dff5ec;
+  --tile-b: #f4fbf8;
+  --wood: #d9a066;
+  --wood-dark: #b67a43;
+  --counter: #fff8ee;
+  --pink: #ff4f8b;
+  --sun: #ffc93c;
+  --mint: #22b98a;
+  --sky: #3d8bfd;
+  --kid1: #ff6a4d;
+  --kid2: #3d8bfd;
+  --kid3: #22a85f;
+  --gold: #f5b400;
+  --font-display: "Fredoka", "Trebuchet MS", system-ui, sans-serif;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+[hidden] { display: none !important; }
+html, body { background: var(--page); color: var(--ink); }
+body {
+  font-family: var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 18px 40px;
+}
+.wrap { max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+button:focus-visible { outline: 4px solid var(--sky); outline-offset: 2px; }
+.top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+.top h1 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 6vw, 50px); line-height: 1; }
+.top p { margin: 6px 0 0; color: var(--muted); font-weight: 700; max-width: 64ch; }
+.seg { display: flex; gap: 4px; padding: 4px; background: var(--card); border: 3px solid var(--line); border-radius: 999px; }
+.seg button { border: 0; background: none; border-radius: 999px; padding: 8px 14px; font-weight: 800; }
+.seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.label { margin: 0 0 6px 4px; font-family: var(--font-display); font-weight: 600; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.views { display: flex; flex-direction: column; gap: 24px; }
+.views.only-k #hallWrap, .views.only-h #kitchenWrap { display: none; }
+
+/* ---------------- kitchen ---------------- */
+.kitchen {
+  position: relative; overflow: hidden; border: 5px solid var(--ink); border-radius: 30px;
+  background:
+    conic-gradient(var(--tile-a) 25%, var(--tile-b) 0 50%, var(--tile-a) 0 75%, var(--tile-b) 0) 0 0 / 56px 56px;
+  user-select: none; -webkit-user-select: none;
+}
+.ktop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 12px 14px; background: rgba(255,255,255,.88); border-bottom: 4px solid var(--ink); }
+.team { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+.team .badge { position: relative; width: 50px; height: 50px; border-radius: 16px; background: var(--gc); border: 3px solid var(--ink); display: grid; place-items: center; font-size: 28px; }
+.team .hat { position: absolute; top: -20px; left: 50%; transform: translateX(-50%) rotate(-8deg); font-size: 26px; }
+.team b { font-family: var(--font-display); font-weight: 700; font-size: 22px; display: block; line-height: 1; }
+.team small { font-weight: 800; color: var(--muted); font-size: 14px; }
+.pill { display: flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: #fff; border: 3px solid var(--line); font-family: var(--font-display); font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums; }
+.pill.fire { border-color: #ff8a00; background: #fff1dc; animation: pulse 1s ease-in-out infinite; }
+.tbtn { border: 3px solid var(--ink); background: var(--sun); border-radius: 14px; padding: 6px 12px; font-family: var(--font-display); font-weight: 700; font-size: 18px; box-shadow: 0 3px 0 var(--ink); }
+.tbtn.alt { background: #fff; }
+.kids { display: flex; align-items: center; gap: 4px; font-weight: 800; font-size: 13px; color: var(--muted); }
+.kids button { border: 2px solid var(--line); background: #fff; border-radius: 10px; padding: 3px 9px; font-weight: 800; }
+.kids button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.kmain { display: grid; grid-template-columns: 230px minmax(0, 1fr) 230px; grid-template-areas: "k0 mid k1" "k2 k2 k2"; gap: 14px; padding: 14px; }
+.kmain.two { grid-template-areas: "k0 mid k1"; }
+.mid { grid-area: mid; display: flex; flex-direction: column; min-width: 0; }
+.kid { border-radius: 24px; background: rgba(255,255,255,.92); border: 4px solid color-mix(in srgb, var(--c) 40%, white); padding: 12px; display: flex; flex-direction: column; gap: 10px; align-items: stretch; min-width: 0; transition: border-color .2s, box-shadow .2s; }
+.kid.k0 { grid-area: k0; } .kid.k1 { grid-area: k1; } .kid.k2 { grid-area: k2; }
+.kid.turn { border-color: var(--c); box-shadow: 0 0 0 6px color-mix(in srgb, var(--c) 30%, transparent); }
+.kid .kh { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.kid .who { font-family: var(--font-display); font-weight: 700; font-size: 20px; color: color-mix(in srgb, var(--c) 80%, black); }
+.kid .tag { font-weight: 900; font-size: 13px; padding: 3px 10px; border-radius: 999px; background: var(--c); color: #fff; animation: pulse 1s ease-in-out infinite; }
+.bins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.k2 .bins { grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); }
+.bin { position: relative; border: 0; border-radius: 20px; aspect-ratio: 1; background: color-mix(in srgb, var(--c) 16%, white); box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--c) 45%, white), 0 5px 0 color-mix(in srgb, var(--c) 55%, white); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0; }
+.bin .e { font-size: 46px; line-height: 1; }
+.bin .n { font-weight: 800; font-size: 13px; color: var(--muted); }
+.bin:active, .bin.hit { translate: 0 4px; box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--c) 45%, white), 0 1px 0 color-mix(in srgb, var(--c) 55%, white); }
+.bin .hand { position: absolute; right: -6px; bottom: -10px; font-size: 34px; animation: tap 1s ease-in-out infinite; pointer-events: none; }
+.coop { border: 4px solid var(--ink); border-radius: 20px; padding: 14px 8px; background: var(--sun); font-family: var(--font-display); font-weight: 700; font-size: 22px; line-height: 1.1; box-shadow: 0 5px 0 var(--ink); animation: pulse .9s ease-in-out infinite; }
+.coop.mouse { background: #ffd3df; }
+.coop.on { background: var(--mint); color: #fff; animation: none; translate: 0 4px; box-shadow: 0 1px 0 var(--ink); }
+
+.guest { position: relative; height: 250px; display: flex; align-items: flex-end; justify-content: center; }
+.bubble { position: absolute; top: 4px; left: 50%; transform: translateX(-50%); background: #fff; border: 4px solid var(--ink); border-radius: 22px; padding: 10px 12px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 100%; box-shadow: 0 5px 0 rgba(43,34,87,.18); z-index: 2; }
+.bubble::after { content: ""; position: absolute; bottom: -16px; left: 50%; width: 24px; height: 16px; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); transform: translateX(-50%); }
+.bubble .title { width: 100%; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 16px; color: var(--pink); margin-bottom: -2px; }
+.chip { position: relative; min-width: 54px; height: 54px; border-radius: 14px; background: #faf5ec; display: grid; place-items: center; font-size: 32px; padding: 0 6px; }
+.chip.now { background: #fff; box-shadow: 0 0 0 4px var(--c); animation: pulse 1s ease-in-out infinite; }
+.chip.done { opacity: .35; }
+.chip.done::after { content: "✓"; position: absolute; right: -4px; top: -8px; font-size: 20px; color: var(--mint); font-weight: 900; }
+.chip .x { font-family: var(--font-display); font-weight: 700; font-size: 20px; margin-left: 2px; }
+.chip .dots { position: absolute; bottom: -9px; left: 50%; transform: translateX(-50%); display: flex; gap: 3px; }
+.chip .dots i { width: 9px; height: 9px; border-radius: 50%; background: #fff; border: 2px solid var(--ink); }
+.chip .dots i.f { background: var(--mint); }
+.chip.ask { font-family: var(--font-display); font-weight: 700; color: var(--pink); }
+.chip.coopchip { background: var(--sun); font-size: 26px; }
+.animal { position: relative; font-size: 104px; line-height: 1; margin-bottom: 8px; transition: transform .3s; }
+.animal.gold { filter: drop-shadow(0 0 14px var(--gold)) drop-shadow(0 0 4px var(--gold)); }
+.animal.happy { animation: dance .5s ease-in-out 3; }
+.animal.yuck { animation: shake .4s ease 2; }
+.animal.enter { animation: enter .6s ease; }
+.animal.leave { transform: translateX(160%); }
+.react { position: absolute; top: -18px; right: -34px; font-size: 44px; animation: pop .35s ease; }
+.goldtag { position: absolute; top: 8px; left: 8px; background: var(--gold); color: #fff; font-family: var(--font-display); font-weight: 700; padding: 4px 12px; border-radius: 999px; z-index: 3; border: 3px solid var(--ink); }
+.patience { width: min(260px, 70%); height: 14px; margin: 0 auto 6px; border-radius: 999px; background: #fff; border: 3px solid var(--ink); overflow: hidden; }
+.patience b { display: block; height: 100%; width: 100%; background: var(--mint); transition: background .3s; }
+.counter { position: relative; flex: 1; min-height: 300px; border-radius: 26px 26px 18px 18px; background: var(--ctr, var(--counter)); border: 4px solid var(--ink); box-shadow: inset 0 -16px 0 var(--wood), inset 0 -20px 0 var(--wood-dark); display: flex; align-items: flex-end; justify-content: center; padding-bottom: 26px; }
+.plate { position: relative; display: flex; flex-direction: column-reverse; align-items: center; }
+.plate .dish { width: 230px; height: 30px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); box-shadow: 0 6px 0 rgba(43,34,87,.15); }
+.plate .cone { width: 0; height: 0; border-left: 46px solid transparent; border-right: 46px solid transparent; border-top: 96px solid var(--wood); margin-top: -6px; filter: drop-shadow(0 0 0 var(--ink)); }
+.layer { width: 180px; height: 26px; margin-bottom: -4px; border-radius: 14px; background: var(--lc); border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 20px; animation: drop .32s cubic-bezier(.3,1.6,.5,1); }
+.layer.bread { height: 32px; border-radius: 18px 18px 10px 10px; }
+.layer.ball { width: 92px; height: 82px; border-radius: 50%; margin-bottom: -30px; font-size: 26px; }
+.layer.crema { width: 190px; border-radius: 22px; background: #fffdf6; }
+.fly { position: absolute; z-index: 6; font-size: 46px; pointer-events: none; }
+.fly.bounce { animation: bounceoff .8s ease forwards; }
+.coin-pop { position: absolute; z-index: 7; font-family: var(--font-display); font-weight: 700; font-size: 30px; color: var(--gold); -webkit-text-stroke: 1.5px var(--ink); pointer-events: none; animation: rise 1.3s ease forwards; }
+.rat { position: absolute; bottom: 36px; font-size: 54px; z-index: 5; animation: scurry 1.2s ease-in-out infinite alternate; }
+.pet { position: absolute; left: 14px; bottom: 26px; font-size: 46px; animation: bob 1.4s ease-in-out infinite; }
+.hint { position: absolute; top: 10px; left: 12px; right: 12px; text-align: center; font-weight: 800; color: var(--muted); font-size: 15px; }
+
+.kov { position: absolute; inset: 0; z-index: 30; display: grid; place-items: center; text-align: center; background: rgba(255,244,230,.94); padding: 20px; }
+.kov.dark { background: rgba(43,34,87,.93); color: #fff; }
+.kov .big { font-family: var(--font-display); font-weight: 700; font-size: clamp(32px, 6vw, 56px); line-height: 1.02; text-wrap: balance; }
+.kov .ico { font-size: 84px; line-height: 1.1; }
+.kov p { font-weight: 800; font-size: 19px; max-width: 34ch; margin: 10px auto 0; }
+.kov .go, .modal .go { margin-top: 16px; border: 4px solid var(--ink); border-radius: 18px; padding: 12px 26px; background: var(--pink); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 24px; box-shadow: 0 5px 0 var(--ink); }
+.modal { position: absolute; inset: 0; z-index: 25; background: rgba(43,34,87,.55); display: grid; place-items: center; padding: 16px; }
+.modal .box { background: #fff; border: 5px solid var(--ink); border-radius: 26px; padding: 18px; width: min(640px, 100%); max-height: 100%; overflow: auto; }
+.modal h3 { margin: 0 0 4px; font-family: var(--font-display); font-weight: 700; font-size: 30px; }
+.modal .sub { margin: 0 0 12px; font-weight: 800; color: var(--muted); }
+.shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.shop button { border: 3px solid var(--line); background: #fffaf2; border-radius: 18px; padding: 10px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; font-weight: 800; }
+.shop button .e { font-size: 40px; line-height: 1; }
+.shop button.own { border-color: var(--mint); background: #e6f8f1; }
+.shop button.on { border-color: var(--ink); box-shadow: 0 0 0 3px var(--ink); }
+.shop button:disabled { opacity: .45; cursor: not-allowed; }
+.album { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 10px; }
+.album div { border-radius: 18px; border: 3px solid var(--line); background: #fffaf2; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 800; font-size: 13px; }
+.album div span { font-size: 44px; line-height: 1.1; }
+.album div.miss span { filter: brightness(0) opacity(.18); }
+.album div.miss { color: #c2b9a5; }
+.sticker { position: absolute; z-index: 20; left: 50%; top: 40%; transform: translate(-50%, -50%); background: #fff; border: 5px solid var(--ink); border-radius: 26px; padding: 14px 22px; text-align: center; box-shadow: 0 8px 0 rgba(43,34,87,.25); animation: sticker 2.4s ease forwards; pointer-events: none; }
+.sticker .e { font-size: 70px; line-height: 1.1; }
+.sticker b { display: block; font-family: var(--font-display); font-weight: 700; font-size: 24px; }
+.sticker small { font-weight: 800; color: var(--pink); font-size: 15px; text-transform: uppercase; letter-spacing: .06em; }
+
+/* ---------------- projector hall ---------------- */
+.hall { position: relative; overflow: hidden; border: 5px solid var(--ink); border-radius: 30px; background: linear-gradient(170deg, #ffe7f1, #e7efff); padding: 0 18px 18px; display: flex; flex-direction: column; gap: 14px; min-height: 560px; }
+.bunting { display: flex; justify-content: space-between; height: 30px; margin: 0 -18px; padding: 0 10px; background: linear-gradient(var(--ink), var(--ink)) top / 100% 3px no-repeat; }
+.bunting i { width: 30px; height: 28px; clip-path: polygon(0 0, 100% 0, 50% 100%); margin-top: 2px; }
+.hhead { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; }
+.hhead h2 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(26px, 4vw, 40px); line-height: 1; }
+.clock { font-family: var(--font-display); font-weight: 700; font-size: 22px; background: #fff; border-radius: 999px; padding: 6px 16px; border: 3px solid var(--ink); font-variant-numeric: tabular-nums; }
+.hbody { display: grid; grid-template-columns: minmax(0, 1fr) 150px; gap: 16px; align-items: stretch; }
+.table { position: relative; background: var(--wood); border: 4px solid var(--ink); border-radius: 22px; padding: 14px; box-shadow: inset 0 -10px 0 var(--wood-dark); min-height: 250px; display: flex; flex-direction: column; gap: 10px; }
+.guests { display: flex; flex-wrap: wrap; gap: 2px; font-size: 34px; min-height: 40px; justify-content: center; }
+.plates { display: grid; grid-template-columns: repeat(auto-fill, minmax(46px, 1fr)); gap: 6px; }
+.plates span { aspect-ratio: 1; border-radius: 50%; background: #fff; border: 4px solid var(--c); display: grid; place-items: center; font-size: 22px; animation: pop .4s ease; }
+.thermo { background: #fff; border: 4px solid var(--ink); border-radius: 22px; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+.thermo .tube { position: relative; flex: 1; min-height: 160px; width: 46px; border-radius: 999px; border: 4px solid var(--ink); background: #fbf3e4; overflow: hidden; }
+.thermo .tube b { position: absolute; left: 0; right: 0; bottom: 0; background: repeating-linear-gradient(-45deg, var(--pink) 0 10px, #ff7aa7 10px 20px); transition: height .6s ease; }
+.thermo .num { font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1; font-variant-numeric: tabular-nums; }
+.thermo small { font-weight: 800; color: var(--muted); font-size: 13px; }
+.ticker { min-height: 42px; display: flex; align-items: center; justify-content: center; text-align: center; font-family: var(--font-display); font-weight: 700; font-size: 22px; background: #fff; border-radius: 999px; padding: 6px 18px; border: 3px solid var(--ink); align-self: center; max-width: 100%; }
+.giant { position: absolute; inset: 0; z-index: 10; background: rgba(255,244,230,.96); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; overflow: auto; padding: 16px; text-align: center; }
+.giant h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: clamp(28px, 4.5vw, 46px); line-height: 1; }
+.giant p { margin: 0; font-weight: 800; color: var(--muted); font-size: 18px; }
+.tower { display: flex; flex-direction: column-reverse; align-items: center; gap: 2px; }
+.tower span { height: 17px; border-radius: 8px; font-size: 12px !important; border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 15px; animation: drop .4s cubic-bezier(.3,1.6,.5,1); }
+.tower span.miss { border-style: dashed; background: transparent !important; border-color: rgba(43,34,87,.35); animation: none; }
+.feast { display: grid; grid-template-columns: repeat(7, 54px); gap: 6px; }
+.feast span { width: 54px; height: 54px; border-radius: 50%; border: 4px solid var(--ink); display: grid; place-items: center; font-size: 26px; background: #fff; }
+.feast span.miss { border-style: dashed; border-color: rgba(43,34,87,.35); }
+.waiting { font-weight: 800; font-size: 16px; color: var(--muted); max-width: 60ch; }
+.confetti { position: absolute; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
+.confetti i { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 3px; animation: fall linear forwards; }
+
+.teacher { background: #fff; border: 3px dashed var(--muted); border-radius: 22px; padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.teacher h3 { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: 20px; }
+.trow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.trow > span { font-weight: 800; font-size: 14px; color: var(--muted); min-width: 120px; }
+.trow button { border: 2px solid var(--line); background: #fffaf2; border-radius: 12px; padding: 6px 10px; font-weight: 800; }
+.trow button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.trow button.main { background: var(--pink); color: #fff; border-color: var(--pink); font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.note { color: var(--muted); font-weight: 700; font-size: 14px; margin: 0; }
+
+@keyframes pulse { 50% { scale: 1.05; } }
+@keyframes tap { 50% { translate: -4px -6px; } }
+@keyframes dance { 0%,100% { rotate: 0; translate: 0 0; } 25% { rotate: -10deg; translate: 0 -14px; } 75% { rotate: 10deg; translate: 0 -14px; } }
+@keyframes shake { 0%,100% { translate: 0 0; } 25% { translate: -10px 0; } 75% { translate: 10px 0; } }
+@keyframes enter { from { transform: translateX(-160%); } to { transform: translateX(0); } }
+@keyframes pop { 0% { scale: .3; } 70% { scale: 1.15; } 100% { scale: 1; } }
+@keyframes drop { from { translate: 0 -120px; opacity: .3; } to { translate: 0 0; opacity: 1; } }
+@keyframes bounceoff { 0% { translate: 0 0; rotate: 0; } 40% { translate: 30px -40px; rotate: 90deg; } 100% { translate: 120px 160px; rotate: 300deg; opacity: 0; } }
+@keyframes rise { 0% { opacity: 0; translate: -50% 10px; } 15% { opacity: 1; translate: -50% 0; } 80% { opacity: 1; } 100% { opacity: 0; translate: -50% -40px; } }
+@keyframes scurry { from { translate: -30px 0; scale: -1 1; } to { translate: 30px 0; scale: 1 1; } }
+@keyframes bob { 50% { translate: 0 -6px; } }
+@keyframes sticker { 0% { scale: .2; opacity: 0; } 12% { scale: 1.1; opacity: 1; } 20% { scale: 1; } 85% { opacity: 1; } 100% { opacity: 0; scale: .9; } }
+@keyframes fall { to { translate: 0 120vh; rotate: 540deg; } }
+
+@media (max-width: 860px) {
+  .kmain, .kmain.two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "mid mid" "k0 k1" "k2 k2"; }
+  .hbody { grid-template-columns: minmax(0, 1fr); }
+  .thermo { flex-direction: row; }
+  .thermo .tube { min-height: 0; height: 40px; flex: 1; width: auto; }
+  .thermo .tube b { top: 0; bottom: 0; height: 100% !important; width: var(--w); }
+}
+@media (max-width: 480px) {
+  .kmain, .kmain.two { grid-template-columns: minmax(0, 1fr); grid-template-areas: "mid" "k0" "k1" "k2"; }
+  .plate .dish { width: 190px; }
+  .layer { width: 150px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>🍰 La cocina de 1ro</h1>
+      <p>Prototipo. Arriba está la compu de los Zorros: la jugás vos. Abajo está el pizarrón de la clase, con las otras 12 compus simuladas, y los botones de la seño para probar los eventos.</p>
+    </div>
+    <div class="seg" role="group" aria-label="Qué mostrar">
+      <button type="button" data-view="both" aria-pressed="true">Las dos</button>
+      <button type="button" data-view="k" aria-pressed="false">Compu</button>
+      <button type="button" data-view="h" aria-pressed="false">Pizarrón</button>
+    </div>
+  </header>
+
+  <div class="views" id="views">
+    <section id="kitchenWrap">
+      <p class="label">Una compu táctil</p>
+      <div class="kitchen" id="kitchen">
+        <div class="ktop" id="ktop"></div>
+        <div class="kmain two" id="kmain">
+          <div class="kid k0" id="kid0"></div>
+          <div class="mid">
+            <div class="guest" id="guest"></div>
+            <div class="patience" id="patience"><b id="patienceBar"></b></div>
+            <div class="counter" id="counter">
+              <div class="hint" id="hint"></div>
+              <div class="plate" id="plate"></div>
+            </div>
+          </div>
+          <div class="kid k1" id="kid1"></div>
+          <div class="kid k2" id="kid2" hidden></div>
+        </div>
+        <div id="kmodal"></div>
+        <div class="kov" id="kov"></div>
+      </div>
+    </section>
+
+    <section id="hallWrap">
+      <p class="label">Pizarrón (proyector)</p>
+      <div class="hall" id="hall">
+        <div class="bunting" id="bunting"></div>
+        <div class="hhead">
+          <h2 id="hTitle"></h2>
+          <div class="clock" id="clock">00:00 / 45:00</div>
+        </div>
+        <div class="hbody">
+          <div class="table">
+            <div class="guests" id="hGuests"></div>
+            <div class="plates" id="hPlates"></div>
+          </div>
+          <div class="thermo">
+            <small>Platos de la clase</small>
+            <div class="tube" id="tube"><b id="tubeFill"></b></div>
+            <div class="num" id="hNum">0</div>
+            <small id="hGoal">meta: 100</small>
+          </div>
+        </div>
+        <div class="ticker" id="ticker">¡La cocina abre cuando la seño aprieta ▶!</div>
+        <div class="giant" id="giant" hidden></div>
+        <div class="confetti" id="hConfetti"></div>
+      </div>
+      <div class="teacher" style="margin-top:14px">
+        <h3>Botones de la seño (para probar)</h3>
+        <div class="trow"><span>Clase</span>
+          <button type="button" class="main" id="tStart">▶ Empezar la clase</button>
+          <button type="button" id="tPause">✋ Pausar todas las compus</button>
+        </div>
+        <div class="trow" role="group" aria-label="Velocidad del reloj"><span>Reloj de la clase</span>
+          <button type="button" data-speed="1" aria-pressed="true">×1 (real)</button>
+          <button type="button" data-speed="10" aria-pressed="false">×10</button>
+          <button type="button" data-speed="40" aria-pressed="false">×40</button>
+        </div>
+        <div class="trow"><span>Saltar a</span>
+          <button type="button" data-phase="1">🥪 Sándwiches</button>
+          <button type="button" data-phase="2">🍔 Hamburguesas</button>
+          <button type="button" data-phase="3">🎂 Tortas</button>
+          <button type="button" data-phase="4">🍨 Helados</button>
+          <button type="button" data-phase="5">🍽️ Todo el menú</button>
+        </div>
+        <div class="trow"><span>Eventos</span>
+          <button type="button" data-ev="torta">🎂 Torta gigante</button>
+          <button type="button" data-ev="mice">🐭 Invasión de ratones</button>
+          <button type="button" data-ev="dragon">🐉 Llega el dragón</button>
+          <button type="button" data-ev="gold">⭐ Invitado dorado</button>
+          <button type="button" data-ev="final">🎆 Gran final</button>
+        </div>
+      </div>
+    </section>
+  </div>
+  <p class="note">Botones "de a dos" (batir la crema y espantar ratones): con touch real los dos tocan a la vez. Con el mouse, tocá un botón y enseguida el otro, en menos de un segundo. Si se corta el proyector, las compus siguen jugando igual.</p>
+</div>
+
+<script>
+(() => {
+  // ================= data =================
+  const ING = {
+    pan: { e: '🍞', n: 'pan', c: '#e8b46a', bread: 1 }, queso: { e: '🧀', n: 'queso', c: '#ffd447' },
+    tomate: { e: '🍅', n: 'tomate', c: '#ef5646' }, lechuga: { e: '🥬', n: 'lechuga', c: '#7bcf57' },
+    carne: { e: '🥩', n: 'carne', c: '#9b5536' }, huevo: { e: '🍳', n: 'huevo', c: '#fff0b8' },
+    bizcocho: { e: '🍰', n: 'bizcochuelo', c: '#f3cf94', bread: 1 }, chocolate: { e: '🍫', n: 'chocolate', c: '#8a5634' },
+    frutilla: { e: '🍓', n: 'frutilla', c: '#ff8fa8' }, cereza: { e: '🍒', n: 'cereza', c: '#e0445a' },
+    banana: { e: '🍌', n: 'banana', c: '#ffe58a' }, galleta: { e: '🍪', n: 'galletita', c: '#d39a5b' },
+    crema: { e: '🥄', n: 'crema batida', c: '#fffdf6' },
+    hchoco: { e: '🍫', n: 'chocolate', c: '#8a5634', ball: 1 }, hfrut: { e: '🍓', n: 'frutilla', c: '#ffa3b9', ball: 1 },
+    hlimon: { e: '🍋', n: 'limón', c: '#fff07a', ball: 1 }, hmenta: { e: '🌿', n: 'menta', c: '#9fe6c4', ball: 1 }
+  };
+  const PH = {
+    1: { name: 'Sándwiches', ico: '🥪', bins: ['pan', 'queso', 'tomate', 'lechuga'] },
+    2: { name: 'Hamburguesas', ico: '🍔', bins: ['pan', 'carne', 'queso', 'tomate', 'lechuga', 'huevo'] },
+    3: { name: 'Tortas', ico: '🎂', bins: ['bizcocho', 'chocolate', 'frutilla', 'cereza', 'banana', 'galleta'] },
+    4: { name: 'Helados', ico: '🍨', bins: ['hchoco', 'hfrut', 'hlimon', 'hmenta'] },
+    5: { name: '¡Todo el menú!', ico: '🍽️' }
+  };
+  const GUESTS = [
+    ['🐷', 'Chanchito'], ['🐮', 'Vaca'], ['🦒', 'Jirafa'], ['🐘', 'Elefante'], ['🐧', 'Pingüino'], ['🐨', 'Koala'],
+    ['🦔', 'Erizo'], ['🦩', 'Flamenco'], ['🐻', 'Oso'], ['🦓', 'Cebra'], ['🦛', 'Hipopótamo'], ['🐿️', 'Ardilla']
+  ];
+  const LEVELS = [{ min: 0, n: 'Ayudante' }, { min: 4, n: 'Cocinero' }, { min: 10, n: 'Chef' }, { min: 18, n: 'Súper chef' }];
+  const SHOP = [
+    { id: 'gorra', k: 'hat', e: '🧢', p: 10, n: 'Gorra' }, { id: 'mono', k: 'hat', e: '🎀', p: 15, n: 'Moño' },
+    { id: 'galera', k: 'hat', e: '🎩', p: 25, n: 'Galera' }, { id: 'corona', k: 'hat', e: '👑', p: 50, n: 'Corona' },
+    { id: 'pollito', k: 'pet', e: '🐥', p: 15, n: 'Pollito' }, { id: 'perro', k: 'pet', e: '🐶', p: 25, n: 'Perrito' },
+    { id: 'gato', k: 'pet', e: '🐱', p: 25, n: 'Gatito' }, { id: 'unicornio', k: 'pet', e: '🦄', p: 60, n: 'Unicornio' },
+    { id: 'rosa', k: 'ctr', e: '🩷', c: '#ffe0ea', p: 10, n: 'Mesada rosa' }, { id: 'menta', k: 'ctr', e: '💚', c: '#d9f6e9', p: 10, n: 'Mesada menta' },
+    { id: 'lila', k: 'ctr', e: '💜', c: '#ebe2ff', p: 10, n: 'Mesada lila' }
+  ];
+  const GROUPS = [
+    ['zorros', '🦊', 'Zorros', '#ff7a2f'], ['ranas', '🐸', 'Ranas', '#35b34a'], ['pandas', '🐼', 'Pandas', '#5d6d82'],
+    ['pollitos', '🐤', 'Pollitos', '#e0a800'], ['pulpos', '🐙', 'Pulpos', '#e64980'], ['leones', '🦁', 'Leones', '#b7791f'],
+    ['conejos', '🐰', 'Conejos', '#9b6cd6'], ['tortugas', '🐢', 'Tortugas', '#159e8e'], ['dinos', '🦖', 'Dinos', '#2f7de1'],
+    ['gatitos', '🐱', 'Gatitos', '#e2483c'], ['monos', '🐵', 'Monos', '#8d6e63'], ['buhos', '🦉', 'Búhos', '#546e7a'],
+    ['abejas', '🐝', 'Abejas', '#f59e0b']
+  ].map(([id, e, name, color]) => ({ id, e, name, color, you: id === 'zorros', plates: 0, nextAt: null, giantAt: null }));
+  const ME = GROUPS[0];
+  const KIDC = ['var(--kid1)', 'var(--kid2)', 'var(--kid3)'];
+  const SCHEDULE = [[0, 1], [300, 2], [900, 3], [1500, 4], [2100, 5]];
+  const EVENTS = [[720, 'torta'], [1320, 'mice'], [1920, 'dragon'], [2520, 'final']];
+  const GOALS = [100, 250, 500];
+
+  const $ = id => document.getElementById(id);
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const ri = (a, b) => Math.floor(rnd(a, b + 1));
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  // ================= state =================
+  let started = false, paused = false, finished = false;
+  let simTime = 0, simSpeed = 1, realTime = 0, last = performance.now();
+  let phase = 1, evDone = {}, event = null;
+  let classPlates = 0, tableLog = [], guestsSeen = [];
+  const me = {
+    coins: 0, plates: 0, streak: 0, skill: 0, kids: 2, hat: null, pet: null, ctr: null,
+    owned: new Set(), album: new Set(), order: null, stack: [], served: 0, mistakes: 0,
+    rat: null, nextRatAt: 0, giantDone: false, wantGold: false
+  };
+  let kidPress = [0, 0, 0];
+  let busy = false; // between guests
+
+  // ================= orders =================
+  function binsFor(ph) { return PH[ph].bins; }
+  function ownerOf(ing, ph) {
+    if (ing === 'crema') return -1;
+    return binsFor(ph).indexOf(ing) % me.kids;
+  }
+  function noRepeatPick(list, prev) { let x; do { x = pick(list); } while (x === prev && list.length > 1); return x; }
+  function makeRecipe(ph) {
+    const s = me.skill;
+    if (ph === 1) {
+      const n = ri(1, 1 + Math.min(2, s));
+      const f = []; for (let i = 0; i < n; i++) f.push(noRepeatPick(['queso', 'tomate', 'lechuga'], f[f.length - 1]));
+      return { kind: 'build', steps: ['pan', ...f, 'pan'].map(ing => ({ ing, n: 1, done: 0 })) };
+    }
+    if (ph === 2) {
+      const n = ri(2, 2 + Math.min(2, s));
+      const f = ['carne']; while (f.length < n) f.push(noRepeatPick(['queso', 'tomate', 'lechuga', 'huevo', 'carne'], f[f.length - 1]));
+      return { kind: 'build', steps: ['pan', ...f, 'pan'].map(ing => ({ ing, n: 1, done: 0 })) };
+    }
+    if (ph === 3) {
+      const mids = []; const n = ri(2, 2 + Math.min(1, s));
+      for (let i = 0; i < n; i++) mids.push({ ing: noRepeatPick(['chocolate', 'frutilla', 'banana', 'galleta'], mids.length ? mids[mids.length - 1].ing : null), n: ri(1, 3), done: 0 });
+      mids.splice(ri(1, mids.length), 0, { ing: 'crema', n: 1, done: 0 });
+      return { kind: 'build', steps: [{ ing: 'bizcocho', n: 1, done: 0 }, ...mids, { ing: 'cereza', n: 1, done: 0 }] };
+    }
+    // ph 4: pattern
+    const flavors = ['hchoco', 'hfrut', 'hlimon', 'hmenta'];
+    const unitLen = s >= 2 ? 3 : 2;
+    const unit = []; while (unit.length < unitLen) { const f = pick(flavors); if (!unit.includes(f)) unit.push(f); }
+    const reps = unitLen === 2 ? 3 : 2;
+    const seq = []; for (let i = 0; i < reps; i++) seq.push(...unit);
+    const miss = s >= 1 ? 2 : 1;
+    return { kind: 'pattern', pre: seq.slice(0, seq.length - miss), steps: seq.slice(seq.length - miss).map(ing => ({ ing, n: 1, done: 0 })) };
+  }
+  function newOrder() {
+    if (finished) return;
+    let ph = phase === 5 ? ri(1, 4) : phase;
+    const giant = event && event.type === 'giant' && !me.giantDone;
+    if (giant && ph === 4) ph = 3;
+    const r = makeRecipe(ph);
+    const g = giant ? (event.theme === 'torta' ? ['🎂', 'Torta gigante'] : ['🐉', 'Dragón']) : pick(GUESTS);
+    const gold = !giant && (me.wantGold || Math.random() < 0.1);
+    me.wantGold = false;
+    const taps = r.steps.reduce((a, s) => a + s.n, 0);
+    me.order = { ph, ...r, idx: 0, guest: g, gold, giant, taps, mistakes: 0,
+      patience: giant ? Infinity : Math.max(16, 14 + taps * 6 - me.skill * 2) * 1000, left: 0 };
+    me.order.left = me.order.patience;
+    me.stack = r.kind === 'pattern' ? r.pre.slice() : [];
+    busy = false;
+    if (!giant && !me.album.has(g[0])) { me.album.add(g[0]); sticker(g[0], g[1], '¡Nuevo invitado!'); }
+    renderKitchen({ enter: true });
+  }
+  function curStep() { const o = me.order; return o && o.steps[o.idx]; }
+
+  function tapIngredient(ing, kid, btn) {
+    const o = me.order;
+    if (!o || busy || paused || !started) return;
+    const st = curStep();
+    if (!st) return;
+    if (ing === st.ing) {
+      me.stack.push(ing); st.done++;
+      sfx.plop();
+      if (st.done >= st.n) o.idx++;
+      if (o.idx >= o.steps.length) complete();
+      else renderKitchen();
+    } else {
+      o.mistakes++; me.streak = 0;
+      bounceOff(ing, btn);
+      react('🤢'); sfx.yuck();
+      const a = document.querySelector('#guest .animal');
+      if (a) { a.classList.remove('yuck'); void a.offsetWidth; a.classList.add('yuck'); }
+      renderTop();
+    }
+  }
+  function doCoop() {
+    if (me.rat) {
+      me.rat = null; me.coins += 5; sfx.fanfareSmall(); coinPop(5, $('counter'));
+      if (event && event.type === 'mice') event.shooed++;
+      flash('¡Fuera, ratón! 🐭💨');
+      renderKitchen(); renderHall();
+      return;
+    }
+    const st = curStep();
+    if (st && st.ing === 'crema' && !busy) {
+      me.stack.push('crema'); st.done = 1; me.order.idx++;
+      sfx.whisk();
+      if (me.order.idx >= me.order.steps.length) complete(); else renderKitchen();
+    }
+  }
+  function coopNeeded() {
+    if (me.rat) return 'mouse';
+    const st = curStep();
+    return st && st.ing === 'crema' && !busy ? 'crema' : null;
+  }
+  function pressCoop(kid) {
+    if (!started || paused) return;
+    const now = performance.now();
+    kidPress[kid] = now;
+    const all = [...Array(me.kids).keys()].every(k => now - kidPress[k] < 900);
+    if (all) { kidPress = [0, 0, 0]; doCoop(); }
+    else {
+      renderKids();
+      setTimeout(renderKids, 950);
+    }
+  }
+
+  function complete() {
+    const o = me.order;
+    busy = true;
+    const perfect = o.mistakes === 0;
+    if (perfect) me.streak++; else me.streak = 0;
+    if (perfect && ++me.served % 2 === 0) me.skill = Math.min(3, me.skill + 1);
+    let reward = 3 + o.taps * 2;
+    if (me.streak >= 3) reward *= 2;
+    if (o.gold) reward *= 3;
+    if (o.giant) reward = 20;
+    const prevLevel = levelOf(me.plates);
+    me.coins += reward;
+    me.plates++;
+    addPlate(ME, o);
+    sfx.yum();
+    if (me.streak === 3) { ticker(`🔥 ¡Los ${ME.e} ${ME.name} están en racha!`); sfx.fanfareSmall(); }
+    renderKitchen({ happy: true });
+    react(o.gold ? '🤩' : '😋');
+    coinPop(reward, $('guest'));
+    if (o.giant) { me.giantDone = true; giantFloor(ME); }
+    const newLevel = levelOf(me.plates);
+    if (newLevel !== prevLevel) setTimeout(() => sticker('🧑‍🍳', newLevel.n, '¡Subieron de nivel!'), 900);
+    setTimeout(() => { if (!finished) newOrder(); }, 1700);
+  }
+  function guestLeft() {
+    busy = true;
+    me.streak = 0; me.skill = Math.max(0, me.skill - 1);
+    react('😢'); sfx.sad();
+    flash('Se cansó de esperar… ¡viene otro!');
+    const a = document.querySelector('#guest .animal');
+    if (a) a.classList.add('leave');
+    setTimeout(() => { if (!finished) newOrder(); }, 1600);
+  }
+  function levelOf(p) { let l = LEVELS[0]; for (const x of LEVELS) if (p >= x.min) l = x; return l; }
+
+  // ================= kitchen render =================
+  function renderTop() {
+    const lvl = levelOf(me.plates);
+    $('ktop').innerHTML = `
+      <div class="team"><div class="badge" style="--gc:${ME.color}">${ME.e}${me.hat ? `<span class="hat">${me.hat}</span>` : ''}</div>
+        <div><b>Cocina de los ${ME.name}</b><small>${lvl.n} · ${me.plates} plato${me.plates === 1 ? '' : 's'}</small></div></div>
+      <div class="pill" title="Monedas">🪙 ${me.coins}</div>
+      <div class="pill${me.streak >= 3 ? ' fire' : ''}" title="Racha">${me.streak >= 3 ? '🔥' : '⚡'} ${me.streak}</div>
+      <button type="button" class="tbtn alt" data-open="album">📒 ${me.album.size}/12</button>
+      <button type="button" class="tbtn" data-open="shop">🛍️ Tienda</button>
+      <div class="kids" role="group" aria-label="Chicos en esta compu">Chicos
+        <button type="button" data-kids="2" aria-pressed="${me.kids === 2}">2</button>
+        <button type="button" data-kids="3" aria-pressed="${me.kids === 3}">3</button></div>`;
+  }
+  function chipHTML(st, i, o) {
+    const ingd = ING[st.ing];
+    if (st.ing === 'crema') {
+      const cls = i < o.idx ? ' done' : i === o.idx ? ' now' : '';
+      return `<div class="chip coopchip${cls}" style="--c:var(--ink)">🥄👐</div>`;
+    }
+    const cls = i < o.idx ? ' done' : i === o.idx ? ' now' : '';
+    const owner = ownerOf(st.ing, o.ph);
+    const dots = st.n > 1 ? `<span class="dots">${Array.from({ length: st.n }, (_, j) => `<i class="${j < st.done ? 'f' : ''}"></i>`).join('')}</span>` : '';
+    return `<div class="chip${cls}" style="--c:${KIDC[owner]}">${ingd.e}${st.n > 1 ? `<span class="x">×${st.n}</span>` : ''}${dots}</div>`;
+  }
+  function renderGuest(opts = {}) {
+    const o = me.order;
+    if (!o) { $('guest').innerHTML = ''; return; }
+    let chips = '';
+    if (o.kind === 'pattern') {
+      chips += o.pre.map(ing => `<div class="chip">${ING[ing].e}</div>`).join('');
+      chips += o.steps.map((st, i) => i < o.idx ? `<div class="chip done">${ING[st.ing].e}</div>` : `<div class="chip ask${i === o.idx ? ' now' : ''}" style="--c:var(--pink)">❓</div>`).join('');
+    } else chips = o.steps.map((st, i) => chipHTML(st, i, o)).join('');
+    const title = o.giant ? (event && event.theme === 'dragon' ? '¡Una parte del banquete del dragón!' : '¡Un piso de la torta gigante!')
+      : o.kind === 'pattern' ? '¿Cómo sigue mi helado?' : `${o.guest[1]} quiere:`;
+    const cls = ['animal', o.gold ? 'gold' : '', opts.enter ? 'enter' : '', opts.happy ? 'happy' : ''].join(' ');
+    $('guest').innerHTML = `${o.gold ? '<div class="goldtag">⭐ ¡Invitado dorado! ×3</div>' : ''}
+      <div class="bubble"><div class="title">${title}</div>${chips}</div>
+      <div class="${cls}">${o.guest[0]}</div>`;
+    $('patience').style.visibility = o.giant ? 'hidden' : 'visible';
+  }
+  function renderPlate() {
+    const o = me.order;
+    const pattern = o && o.kind === 'pattern';
+    let h = pattern ? '<div class="cone"></div>' : '<div class="dish"></div>';
+    for (const ing of me.stack) {
+      const d = ING[ing];
+      const cls = d.ball ? 'ball' : d.bread ? 'bread' : ing === 'crema' ? 'crema' : '';
+      h += `<div class="layer ${cls}" style="--lc:${d.c}">${ing === 'crema' ? '☁️' : d.e}</div>`;
+    }
+    $('plate').innerHTML = h;
+    $('counter').style.setProperty('--ctr', me.ctr || 'var(--counter)');
+    let extra = '';
+    if (me.pet) extra += `<div class="pet">${me.pet}</div>`;
+    if (me.rat) extra += `<div class="rat" style="right:${me.rat.x}%">🐭</div>`;
+    $('counter').querySelectorAll('.pet,.rat').forEach(n => n.remove());
+    $('counter').insertAdjacentHTML('beforeend', extra);
+    const st = curStep();
+    let hint = '';
+    if (me.rat) hint = '🐭 ¡Un ratón! Espántenlo los dos juntos';
+    else if (st && st.ing === 'crema') hint = '🥄 ¡Batan la crema los dos al mismo tiempo!';
+    else if (me.served < 2 && st && o.kind !== 'pattern') hint = `Le toca al Jugador ${ownerOf(st.ing, o.ph) + 1}`;
+    $('hint').textContent = hint;
+  }
+  function renderKids() {
+    const o = me.order;
+    const ph = o ? o.ph : (phase === 5 ? 1 : phase);
+    const bins = binsFor(ph);
+    const st = curStep();
+    const coop = coopNeeded();
+    const now = performance.now();
+    $('kmain').classList.toggle('two', me.kids === 2);
+    $('kid2').hidden = me.kids === 2;
+    for (let p = 0; p < 3; p++) {
+      const el = $('kid' + p);
+      if (p >= me.kids) continue;
+      const mine = bins.filter((_, i) => i % me.kids === p);
+      const owner = st && st.ing !== 'crema' ? ownerOf(st.ing, ph) : -2;
+      const turn = !coop && owner === p && !busy;
+      el.style.setProperty('--c', KIDC[p]);
+      el.classList.toggle('turn', turn || !!coop);
+      const showHand = me.served < 2 && turn && o && o.kind !== 'pattern';
+      let body;
+      if (coop) {
+        const pressed = now - kidPress[p] < 900;
+        body = `<button type="button" class="coop${coop === 'mouse' ? ' mouse' : ''}${pressed ? ' on' : ''}" data-coop="${p}">${coop === 'mouse' ? '👋 ¡Fuera, ratón!' : '🥄 ¡Batir!'}<br><small style="font-size:15px">${pressed ? '¡Ahora tu compañero!' : 'tóquenlo juntos'}</small></button>`;
+      } else {
+        body = `<div class="bins">${mine.map(ing => `<button type="button" class="bin" data-ing="${ing}" data-kid="${p}" style="--c:${KIDC[p]}"><span class="e">${ING[ing].e}</span><span class="n">${ING[ing].n}</span>${showHand && st.ing === ing ? '<span class="hand">👆</span>' : ''}</button>`).join('')}</div>`;
+      }
+      el.innerHTML = `<div class="kh"><div class="who">Jugador ${p + 1}</div>${turn ? '<span class="tag">¡Te toca!</span>' : ''}</div>${body}`;
+    }
+  }
+  function renderKitchen(opts) {
+    renderTop(); renderGuest(opts); renderPlate(); renderKids();
+  }
+  function updatePatience() {
+    const o = me.order;
+    if (!o || o.giant) return;
+    const f = Math.max(0, o.left / o.patience);
+    const b = $('patienceBar');
+    b.style.width = (f * 100) + '%';
+    b.style.background = f > .5 ? 'var(--mint)' : f > .25 ? 'var(--sun)' : 'var(--pink)';
+  }
+
+  // ---- kitchen fx ----
+  function react(e) {
+    const a = document.querySelector('#guest .animal');
+    if (!a) return;
+    a.querySelectorAll('.react').forEach(n => n.remove());
+    a.insertAdjacentHTML('beforeend', `<span class="react">${e}</span>`);
+  }
+  function bounceOff(ing, btn) {
+    const k = $('kitchen').getBoundingClientRect();
+    const p = $('plate').getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'fly bounce';
+    el.textContent = ING[ing].e;
+    el.style.left = (p.left - k.left + p.width / 2 - 20) + 'px';
+    el.style.top = (p.top - k.top - 40) + 'px';
+    $('kitchen').appendChild(el);
+    setTimeout(() => el.remove(), 900);
+    flash(`¡Ese no! ${ING[ing].e}`);
+  }
+  function coinPop(n, anchor) {
+    const k = $('kitchen').getBoundingClientRect(), a = anchor.getBoundingClientRect();
+    const el = document.createElement('div');
+    el.className = 'coin-pop';
+    el.textContent = `+${n} 🪙`;
+    el.style.left = (a.left - k.left + a.width / 2) + 'px';
+    el.style.top = (a.top - k.top + 60) + 'px';
+    $('kitchen').appendChild(el);
+    setTimeout(() => el.remove(), 1400);
+  }
+  let flashT;
+  function flash(text) {
+    const h = $('hint');
+    h.textContent = text;
+    clearTimeout(flashT);
+    flashT = setTimeout(renderPlate, 1500);
+  }
+  function sticker(e, name, label) {
+    const el = document.createElement('div');
+    el.className = 'sticker';
+    el.innerHTML = `<small>${label}</small><div class="e">${e}</div><b>${name}</b>`;
+    $('kitchen').appendChild(el);
+    sfx.sticker();
+    setTimeout(() => el.remove(), 2500);
+  }
+  function showKov(html, dark) {
+    const k = $('kov');
+    k.className = 'kov' + (dark ? ' dark' : '');
+    k.innerHTML = html;
+    k.hidden = false;
+  }
+  function hideKov() { $('kov').hidden = true; }
+
+  // ---- modals ----
+  function openModal(which) {
+    const m = $('kmodal');
+    if (which === 'shop') {
+      m.innerHTML = `<div class="modal"><div class="box"><h3>🛍️ Tienda</h3><p class="sub">Tienen 🪙 ${me.coins}. Toquen algo para comprarlo o ponérselo.</p>
+        <div class="shop">${SHOP.map(it => {
+          const own = me.owned.has(it.id);
+          const on = (it.k === 'hat' && me.hat === it.e) || (it.k === 'pet' && me.pet === it.e) || (it.k === 'ctr' && me.ctr === it.c);
+          return `<button type="button" data-buy="${it.id}" class="${own ? 'own' : ''}${on ? ' on' : ''}" ${!own && me.coins < it.p ? 'disabled' : ''}><span class="e">${it.e}</span>${it.n}<span>${own ? (on ? 'puesto' : 'ponérselo') : '🪙 ' + it.p}</span></button>`;
+        }).join('')}</div>
+        <button type="button" class="go" data-close>Volver a cocinar</button></div></div>`;
+    } else {
+      m.innerHTML = `<div class="modal"><div class="box"><h3>📒 Álbum de invitados</h3><p class="sub">${me.album.size} de 12. ¡Atiendan invitados nuevos para completarlo!</p>
+        <div class="album">${GUESTS.map(([e, n]) => `<div class="${me.album.has(e) ? '' : 'miss'}"><span>${e}</span>${me.album.has(e) ? n : '???'}</div>`).join('')}</div>
+        <button type="button" class="go" data-close>Volver a cocinar</button></div></div>`;
+    }
+  }
+  function buy(id) {
+    const it = SHOP.find(x => x.id === id);
+    if (!me.owned.has(id)) {
+      if (me.coins < it.p) return;
+      me.coins -= it.p; me.owned.add(id); sfx.sticker();
+    }
+    if (it.k === 'hat') me.hat = it.e;
+    if (it.k === 'pet') me.pet = it.e;
+    if (it.k === 'ctr') me.ctr = it.c;
+    openModal('shop'); renderTop(); renderPlate();
+  }
+
+  // ---- input ----
+  $('kitchen').addEventListener('pointerdown', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.ing) { e.preventDefault(); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 120); tapIngredient(b.dataset.ing, +b.dataset.kid, b); }
+    else if (b.dataset.coop != null) { e.preventDefault(); pressCoop(+b.dataset.coop); }
+  });
+  $('kitchen').addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (e.detail === 0 && b.dataset.ing) tapIngredient(b.dataset.ing, +b.dataset.kid, b);
+    else if (e.detail === 0 && b.dataset.coop != null) pressCoop(+b.dataset.coop);
+    else if (b.dataset.open) openModal(b.dataset.open);
+    else if (b.dataset.close != null) $('kmodal').innerHTML = '';
+    else if (b.dataset.buy) buy(b.dataset.buy);
+    else if (b.dataset.kids) { me.kids = +b.dataset.kids; renderKitchen(); }
+    else if (b.id === 'kStart') startClass();
+  });
+
+  // ================= class / projector =================
+  function addPlate(g, o) {
+    classPlates++; g.plates++;
+    const dish = o ? (o.kind === 'pattern' ? '🍨' : PH[o.ph].ico) : PH[phase === 5 ? ri(1, 4) : phase].ico;
+    tableLog.push({ c: g.color, e: dish });
+    if (tableLog.length > 42) tableLog.shift();
+    const guest = o && !o.giant ? o.guest[0] : pick(GUESTS)[0];
+    if (!guestsSeen.includes(guest)) guestsSeen.push(guest);
+    for (const goal of GOALS) if (classPlates === goal) { ticker(`🎉 ¡Llegaron a ${goal} platos entre todos!`); confetti($('hConfetti')); sfx.fanfare(); }
+    renderHall();
+  }
+  function ticker(t) { $('ticker').textContent = t; }
+  function renderHall() {
+    const goal = GOALS.find(g => g > classPlates) || GOALS[GOALS.length - 1];
+    $('hTitle').textContent = finished ? '🎆 ¡Gran final!' : `${PH[phase].ico} ${PH[phase].name}`;
+    $('hNum').textContent = classPlates;
+    $('hGoal').textContent = `meta: ${goal}`;
+    const pct = Math.min(100, classPlates / goal * 100);
+    $('tubeFill').style.height = pct + '%';
+    $('tubeFill').style.setProperty('--w', pct + '%');
+    $('hGuests').textContent = guestsSeen.join('');
+    $('hPlates').innerHTML = tableLog.map(p => `<span style="--c:${p.c}">${p.e}</span>`).join('');
+    const m = Math.floor(simTime / 60), s = Math.floor(simTime % 60);
+    $('clock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} / 45:00`;
+    renderGiant();
+  }
+  function renderGiant() {
+    const gEl = $('giant');
+    if (!event || event.type !== 'giant') {
+      if (!(event && event.type === 'giantDone')) gEl.hidden = true;
+      return;
+    }
+    gEl.hidden = false;
+    const missing = GROUPS.filter(g => !event.done[g.id]);
+    const isCake = event.theme === 'torta';
+    const parts = GROUPS.map((g, i) => {
+      const done = event.done[g.id];
+      return isCake
+        ? `<span class="${done ? '' : 'miss'}" style="width:${260 - i * 12}px;background:${done ? g.color : 'transparent'}">${done ? g.e : ''}</span>`
+        : `<span class="${done ? '' : 'miss'}" style="${done ? `border-color:${g.color}` : ''}">${done ? pick(['🍗', '🍕', '🍩', '🍉', '🥐', '🍝']) : ''}</span>`;
+    }).join('');
+    gEl.innerHTML = `<h3>${isCake ? '🎂 ¡La torta gigante!' : '🐉 ¡Llegó el dragón con hambre!'}</h3>
+      <p>${isCake ? 'Cada compu hace un piso. ¡Falta que terminen todos!' : 'Cada compu prepara una parte del banquete.'}</p>
+      <div class="${isCake ? 'tower' : 'feast'}">${parts}</div>
+      <div class="waiting">${missing.length ? `Faltan: ${missing.map(g => g.e + ' ' + g.name).join(' · ')}` : '¡Listo!'}</div>`;
+  }
+  function giantFloor(g) {
+    if (!event || event.type !== 'giant' || event.done[g.id]) return;
+    event.done[g.id] = true;
+    sfx.plop();
+    renderGiant();
+    if (GROUPS.every(x => event.done[x.id])) {
+      const theme = event.theme;
+      event = { type: 'giantDone' };
+      sfx.fanfare(); confetti($('hConfetti'));
+      $('giant').innerHTML = `<div class="kov-like"><div style="font-size:90px">${theme === 'torta' ? '🎂' : '🐉😋'}</div><h3>¡Lo lograron entre todos!</h3><p>${theme === 'torta' ? 'La torta gigante está completa' : 'El dragón está contento'} · +20 🪙 para cada compu</p></div>`;
+      me.coins += 20; renderTop();
+      sticker(theme === 'torta' ? '🎂' : '🐉', '¡Lo lograron entre todos!', '+20 monedas');
+      setTimeout(() => { if (event && event.type === 'giantDone') { event = null; $('giant').hidden = true; } }, 4000);
+    }
+  }
+  function startEvent(type) {
+    evDone[type] = true;
+    if (finished && type !== 'final') return;
+    if (type === 'gold') { me.wantGold = true; ticker('⭐ ¡Va a llegar un invitado dorado!'); return; }
+    if (type === 'final') { finish(); return; }
+    if (type === 'mice') {
+      event = { type: 'mice', until: realTime + 90000, shooed: 0 };
+      me.nextRatAt = realTime + 1500;
+      ticker('🐭 ¡Invasión de ratones! Espántenlos de a dos');
+      sfx.alarm();
+      return;
+    }
+    event = { type: 'giant', theme: type, done: {} };
+    me.giantDone = false;
+    GROUPS.forEach(g => { g.giantAt = simTime + rnd(20, 80) * Math.max(1, simSpeed / 4); });
+    ticker(type === 'torta' ? '🎂 ¡Torta gigante! Cada compu hace un piso' : '🐉 ¡Llegó el dragón! Cada compu prepara una parte');
+    sfx.alarm();
+    if (me.order && !me.order.giant && me.stack.length === (me.order.pre ? me.order.pre.length : 0) && !busy) newOrder();
+    renderHall();
+  }
+  function setPhase(p, announce = true) {
+    if (p === phase) return;
+    phase = p;
+    if (announce) {
+      ticker(`¡Nuevo en el menú! ${PH[p].ico} ${PH[p].name}`);
+      sticker(PH[p].ico, PH[p].name, '¡Nuevo en el menú!');
+      sfx.fanfare();
+    }
+    if (me.order && !me.order.giant && me.stack.length === (me.order.pre ? me.order.pre.length : 0) && !busy) newOrder();
+    renderHall();
+  }
+  function finish() {
+    if (finished) return;
+    finished = true; me.rat = null;
+    event = null; $('giant').hidden = true;
+    confetti($('hConfetti')); setTimeout(() => confetti($('hConfetti')), 900); sfx.fanfare();
+    ticker(`🎆 ¡Entre todos hicieron ${classPlates} platos! ¡Felices vacaciones!`);
+    showKov(`<div><div class="ico">🎆🍰🎆</div><div class="big">¡Felices vacaciones, 1ro!</div>
+      <p>Hicieron ${me.plates} platos, juntaron ${me.album.size} de 12 invitados y llegaron a ${levelOf(me.plates).n}.<br>Entre toda la clase: ${classPlates} platos.</p></div>`, true);
+    renderHall();
+  }
+  function startClass() {
+    if (!started) {
+      started = true; hideKov();
+      $('tStart').textContent = '⏸ Pausar reloj';
+      newOrder();
+      ticker('¡La cocina está abierta! 🍳');
+      renderHall();
+    } else {
+      started = false;
+      $('tStart').textContent = '▶ Seguir';
+    }
+  }
+
+  // ================= bots + clock =================
+  function botsTick() {
+    for (const g of GROUPS) {
+      if (g.you) continue;
+      if (g.nextAt == null) g.nextAt = simTime + rnd(30, 70);
+      if (simTime >= g.nextAt) {
+        g.nextAt = null;
+        if (!(event && event.type === 'giant')) {
+          addPlate(g, null);
+          if (Math.random() < 0.12) ticker(`🔥 ¡Los ${g.e} ${g.name} están en racha!`);
+        }
+      }
+      if (event && event.type === 'giant' && g.giantAt != null && simTime >= g.giantAt) { g.giantAt = null; giantFloor(g); }
+    }
+  }
+  function schedule() {
+    let p = 1;
+    for (const [t, ph] of SCHEDULE) if (simTime >= t) p = ph;
+    if (p !== phase && !phaseLock) setPhase(p);
+    for (const [t, type] of EVENTS) if (simTime >= t && !evDone[type]) startEvent(type);
+  }
+  let phaseLock = false;
+  function kitchenTick(dt) {
+    const o = me.order;
+    if (o && !busy && !o.giant) {
+      o.left -= dt;
+      updatePatience();
+      if (o.left <= 0) guestLeft();
+    }
+    if (event && event.type === 'mice') {
+      if (realTime > event.until && !me.rat) { ticker(`🐭 ¡Se fueron los ratones! La clase espantó ${event.shooed + ri(20, 40)}`); event = null; }
+      else if (!me.rat && realTime >= me.nextRatAt) {
+        me.rat = { at: realTime, x: ri(8, 70) };
+        sfx.squeak(); renderKitchen();
+      }
+      if (me.rat && realTime - me.rat.at > 7000) {
+        me.rat = null; me.coins = Math.max(0, me.coins - 3);
+        flash('¡El ratón se llevó 3 monedas! 🐭💨'); sfx.sad();
+        me.nextRatAt = realTime + rnd(4000, 8000);
+        renderKitchen();
+      }
+      if (!me.rat && event && me.nextRatAt <= realTime) me.nextRatAt = realTime + rnd(4000, 9000);
+    }
+  }
+  let hallT = 0;
+  function tick(now) {
+    const dt = Math.min(100, now - last);
+    last = now;
+    if (started && !paused && !finished) {
+      realTime += dt;
+      simTime += dt / 1000 * simSpeed;
+      schedule(); botsTick(); kitchenTick(dt);
+      hallT += dt;
+      if (hallT > 500) { hallT = 0; const m = Math.floor(simTime / 60), s = Math.floor(simTime % 60); $('clock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} / 45:00`; }
+    }
+    requestAnimationFrame(tick);
+  }
+
+  // ================= teacher buttons =================
+  $('tStart').addEventListener('click', startClass);
+  $('tPause').addEventListener('click', () => {
+    if (!started) return;
+    paused = !paused;
+    $('tPause').textContent = paused ? '▶ Volver a jugar' : '✋ Pausar todas las compus';
+    if (paused) showKov('<div><div class="ico">✋</div><div class="big">¡Manos arriba!</div><p>Escuchen a la seño</p></div>', true);
+    else hideKov();
+  });
+  document.querySelectorAll('[data-speed]').forEach(b => b.addEventListener('click', () => {
+    simSpeed = +b.dataset.speed;
+    document.querySelectorAll('[data-speed]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+  document.querySelectorAll('[data-phase]').forEach(b => b.addEventListener('click', () => {
+    const p = +b.dataset.phase;
+    simTime = SCHEDULE.find(x => x[1] === p)[0] + 1;
+    for (const [t, type] of EVENTS) if (t < simTime) evDone[type] = true;
+    if (!started) startClass();
+    setPhase(p);
+  }));
+  document.querySelectorAll('[data-ev]').forEach(b => b.addEventListener('click', () => {
+    if (!started) startClass();
+    startEvent(b.dataset.ev);
+  }));
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+    const v = b.dataset.view;
+    $('views').className = 'views' + (v === 'k' ? ' only-k' : v === 'h' ? ' only-h' : '');
+    document.querySelectorAll('[data-view]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  }));
+
+  // ================= fx & sound =================
+  function confetti(box) {
+    const cols = ['#ff4f8b', '#ffc93c', '#22b98a', '#3d8bfd', '#9b6cd6', '#ff7a2f'];
+    for (let i = 0; i < 90; i++) {
+      const p = document.createElement('i');
+      p.style.left = Math.random() * 100 + '%';
+      p.style.background = pick(cols);
+      p.style.animationDuration = rnd(1.8, 3.2) + 's';
+      p.style.animationDelay = rnd(0, .6) + 's';
+      box.appendChild(p);
+      setTimeout(() => p.remove(), 4200);
+    }
+  }
+  $('bunting').innerHTML = Array.from({ length: 28 }, (_, i) => `<i style="background:${['#ff4f8b', '#ffc93c', '#22b98a', '#3d8bfd', '#9b6cd6'][i % 5]}"></i>`).join('');
+
+  let ac = null;
+  function actx() { if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } } return ac; }
+  document.addEventListener('pointerdown', () => { const a = actx(); if (a && a.state === 'suspended') a.resume(); });
+  function tone(f, dur, type, vol, when = 0, to) {
+    const a = actx(); if (!a) return;
+    const o = a.createOscillator(), g = a.createGain(), t0 = a.currentTime + when;
+    o.type = type; o.frequency.setValueAtTime(f, t0);
+    if (to) o.frequency.linearRampToValueAtTime(to, t0 + dur);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol, t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g).connect(a.destination); o.start(t0); o.stop(t0 + dur + .05);
+  }
+  const sfx = {
+    plop() { tone(380, .12, 'sine', .18, 0, 620); },
+    yuck() { tone(180, .35, 'sawtooth', .07, 0, 110); },
+    yum() { [523, 659, 784, 1047].forEach((f, i) => tone(f, .2, 'triangle', .12, i * .08)); },
+    sad() { tone(440, .3, 'sine', .1, 0, 300); tone(300, .4, 'sine', .1, .3, 200); },
+    whisk() { for (let i = 0; i < 6; i++) tone(700 + i * 60, .06, 'square', .03, i * .05); },
+    squeak() { tone(1400, .12, 'square', .04, 0, 2100); tone(1500, .1, 'square', .03, .14, 2300); },
+    sticker() { tone(880, .1, 'sine', .12); tone(1320, .18, 'sine', .12, .1); },
+    alarm() { [660, 880, 660, 880].forEach((f, i) => tone(f, .14, 'triangle', .1, i * .16)); },
+    fanfareSmall() { [784, 988, 1175].forEach((f, i) => tone(f, .16, 'triangle', .12, i * .09)); },
+    fanfare() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, .22, 'triangle', .14, i * .13)); }
+  };
+
+  // ================= start =================
+  renderKitchen();
+  renderHall();
+  showKov(`<div><div class="ico">👩‍🍳🍳</div><div class="big">¡Bienvenidos a la cocina!</div>
+    <p>Los invitados van a pedir comida. Cada uno tiene sus ingredientes: ¡pónganse de acuerdo para armar el pedido en orden!</p>
+    <button type="button" class="go" id="kStart">▶ Abrir la cocina</button></div>`);
+  requestAnimationFrame(t => { last = t; tick(t); });
+})();
+</script>

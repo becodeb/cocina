@@ -1,0 +1,62 @@
+# La cocina de 1ro
+
+## Objective
+A whole-class cooperative game for the last programming class of 1st grade (about 24 kids, 13 touch computers with 2-3 kids each, one projector). It must be ready to play this week, deployed at https://cocina.becode.com.ar.
+
+## Problem and why
+The teacher wants something more recreational than Programitos for the last class. It must still be clearly connected to programming and robotics, so the school sees it as more than a game. Prototypes already rejected and their reasons:
+- Train: ugly, not understood, repetitive.
+- Bluebot board: the action happened only on the projector, 13 robots on one board was chaos, fast groups got bored, and planning was skipped.
+
+## Scope (approved by the teacher on 2026-11-30)
+- Each computer is a kitchen and the whole game happens on its own screen. The screen is split, and each kid owns their own ingredients and controls.
+- Mechanics, unlocked over the class as "a new machine arrives":
+  1. Counter: stack the recipe in order by taking turns. Teaches sequence.
+  2. Oven for two: both hold their button and must release together while the needle is in the green zone. Teaches conditions and sync.
+  3. Repeat machine: one kid puts a single cookie, the other sets the dial to ×N, and the machine produces N. Teaches loops.
+  4. Memory recipe: the recipe is shown a few seconds, then flips over, and they rebuild it together. Replaces the "secret dictation", which does not work on a shared screen.
+  5. Robot helper: 3-4 arrows, then play; the robot walks a small grid to fetch from the fridge. If wrong, it bumps and drops things. Teaches programming and debugging.
+  6. Fruit belt: fruits pass by, one kid catches the red ones and the other the green ones. Teaches conditionals.
+  7. "What comes next?" pattern: only occasionally, never twice in a row.
+- Rewards are only visual, with no text, coins or album:
+  - Served guests sit at the kitchen's table and the table fills up.
+  - New machines arrive with an animation.
+- Whole class:
+  - The projector shows the party table and a plates thermometer.
+  - Giant cake: each computer bakes one floor.
+  - Mice invasion: shoo them by tapping together.
+  - "All at once": every computer holds its oven at the same moment.
+  - Final celebration.
+- Teacher controls: start, pause all computers ("hands up"), trigger events, and restart the class.
+- Class plan of about 45 minutes, with phases and events on a schedule. The teacher can override them.
+- The projector is optional: if it goes off, the computers keep playing. If the server is unreachable, the kitchens keep working and their plates are queued.
+
+## Constraints
+- Look: style 1, "crayon notebook" (see `odd/estilo-referencia.html`). Hand-drawn SVG, wobbly lines, crayon fills, ruled-paper background. Minimal, no emojis, all drawings custom.
+- Almost no text: 1st graders barely read. State must be shown visually.
+- Touch first, with simultaneous multi-touch for the cooperative buttons, and also usable with a mouse.
+- No build step and zero npm dependencies: a plain Node server with HTTP + SSE serving static files.
+- Deploy: Coolify at coolify.becode.com.ar. The `*.becode.com.ar` wildcard already points there.
+
+## Tasks
+- [ ] T1 Server: static files, rooms, SSE state, actions, schedule. Dockerfile and compose.
+- [ ] T2 Kitchen client: drawings library (crayon SVG) plus counter, oven, repeat machine, memory, robot, fruit belt, pattern, table rewards, coop events.
+- [ ] T3 Projector page and teacher controls.
+- [ ] T4 Deploy to cocina.becode.com.ar and run a check against the live site.
+
+## Route
+- T1–T3: delegated direct (one fork writer, because they touch 2+ non-trivial files).
+- T4: inline (infra).
+
+## Checks
+- `node --check` on every JS file.
+- Headless Playwright run: a kitchen joins, plays a few orders, and the plates reach the projector page through SSE. Uses system Chromium (`/usr/bin/chromium`, `NODE_PATH=/tmp/pw/node_modules`).
+- Visual screenshots reviewed by the parent.
+
+TDD: off. The project has no test setup and the user did not ask for one.
+
+## Progress
+- 2026-11-30: scope and style approved; feature document created.
+
+## Next step
+T1–T3 with the writer.

@@ -1,0 +1,264 @@
+<title>Estilos de la cocina</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Gluten:wght@600;800&family=Rubik:wght@500;800&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Layout: a short intro, then three full-width style boards, each one a mock of the same kitchen screen drawn in a different hand-made technique.
+   Single light look on purpose: these are print-like drawings meant for a projector. */
+:root {
+  color-scheme: light;
+  --page: #f7f3ec;
+  --ink: #26232b;
+  --muted: #6b6672;
+  --card: #fffdf9;
+  --line: #e4ddd1;
+  --font-body: "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-a: "Patrick Hand", "Comic Sans MS", cursive;
+  --font-b: "Gluten", "Trebuchet MS", system-ui, sans-serif;
+  --font-c: "Rubik", system-ui, sans-serif;
+}
+html, body { background: var(--page); color: var(--ink); }
+body {
+  font-family: var(--font-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+header h1 { margin: 0; font-family: var(--font-a); font-weight: 400; font-size: clamp(38px, 7vw, 64px); line-height: 1; }
+header p { margin: 10px 0 0; max-width: 62ch; color: var(--muted); font-weight: 600; font-size: 17px; line-height: 1.5; }
+.style { display: flex; flex-direction: column; gap: 14px; }
+.shead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.shead .k { font-weight: 800; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.shead h2 { margin: 0; font-weight: 400; font-size: clamp(30px, 5vw, 44px); line-height: 1; }
+.a h2 { font-family: var(--font-a); }
+.b h2 { font-family: var(--font-b); font-weight: 800; }
+.c h2 { font-family: var(--font-c); font-weight: 800; letter-spacing: -.02em; }
+.desc { margin: 0; max-width: 66ch; line-height: 1.55; font-weight: 600; }
+.mock { border-radius: 18px; overflow: hidden; border: 2px solid var(--line); background: var(--card); }
+.mock svg { display: block; width: 100%; height: auto; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; font-weight: 700; font-size: 15px; color: var(--muted); }
+.sw { display: flex; gap: 6px; }
+.sw i { width: 26px; height: 26px; border-radius: 50%; border: 2px solid rgba(38,35,43,.15); }
+.type-a { font-family: var(--font-a); font-size: 22px; color: var(--ink); }
+.type-b { font-family: var(--font-b); font-weight: 800; font-size: 20px; color: var(--ink); }
+.type-c { font-family: var(--font-c); font-weight: 800; font-size: 20px; color: var(--ink); }
+.note { margin: 0; color: var(--muted); font-weight: 600; font-size: 15px; max-width: 66ch; line-height: 1.5; }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Tres estilos para la cocina</h1>
+    <p>Es la misma pantalla dibujada de tres formas, sin emojis. El oso pide pan, queso, tomate y pan. Ya pusieron el pan y el queso, y ahora el que tiene el tomate es el chico de la izquierda. Los platitos del borde de la mesada muestran cuántos invitados sirvieron.</p>
+  </header>
+
+  <section class="style a">
+    <div class="shead"><span class="k">Estilo 1</span><h2>Cuaderno de crayones</h2></div>
+    <p class="desc">Parece dibujado con crayones sobre una hoja de cuaderno: líneas que tiemblan un poco, rellenos con trazos y colores suaves. Es el más cálido y el más cercano a cómo dibujan ellos. Cuidado: en el proyector, los colores suaves pierden fuerza.</p>
+    <div class="mock" id="mockA"></div>
+    <div class="facts"><span class="sw"><i style="background:#ff7d63"></i><i style="background:#5b9cf0"></i><i style="background:#ffd65a"></i><i style="background:#8fd16a"></i><i style="background:#3b3631"></i></span><span class="type-a">Letra a mano, como de pizarrón</span></div>
+  </section>
+
+  <section class="style b">
+    <div class="shead"><span class="k">Estilo 2</span><h2>Recortes de papel</h2></div>
+    <p class="desc">Formas planas de papel glasé pegadas sobre cartón, con su sombrita, y sin contornos. Los colores son fuertes y las formas simples, así que es el que mejor se lee de lejos y en el proyector. Tiene algo de libro ilustrado para chicos.</p>
+    <div class="mock" id="mockB"></div>
+    <div class="facts"><span class="sw"><i style="background:#ff8a6b"></i><i style="background:#6aa7ff"></i><i style="background:#ffcf33"></i><i style="background:#4cb35a"></i><i style="background:#e8d5b5"></i></span><span class="type-b">Letra redonda y gordita</span></div>
+  </section>
+
+  <section class="style c">
+    <div class="shead"><span class="k">Estilo 3</span><h2>Imprenta de colores</h2></div>
+    <p class="desc">Imita una impresión de imprenta con pocas tintas (rosa, amarillo, azul) que se pisan entre sí, con puntitos y el contorno un poco corrido. Es el más original y moderno. Para chicos de 1ro puede quedar un poco "de diseño", aunque es muy llamativo.</p>
+    <div class="mock" id="mockC"></div>
+    <div class="facts"><span class="sw"><i style="background:#ff4fa0"></i><i style="background:#ffd23f"></i><i style="background:#2a5cff"></i><i style="background:#3fb37f"></i><i style="background:#f6f1e7"></i></span><span class="type-c">Letra gruesa y geométrica</span></div>
+  </section>
+
+  <p class="note">Son bocetos estáticos para elegir el estilo. Los dibujos (oso, ingredientes, chicos) los haría a mano para el juego, con el mismo trazo en todas las pantallas.</p>
+</div>
+
+<script>
+(() => {
+  // ---------- geometry: one scene, painted in three techniques ----------
+  // every shape: [tag, attrs, colorKey]; colorKey 'line' = stroke only, 'dot' = ink fill only
+  function scene() {
+    const S = [];
+    const add = (tag, attrs, k) => S.push([tag, attrs, k]);
+    const T = (x, y, s = 1) => `transform="translate(${x} ${y}) scale(${s})"`;
+
+    // panels and counter
+    add('rect', 'x="20" y="20" width="230" height="580" rx="30"', 'panel1');
+    add('rect', 'x="750" y="20" width="230" height="580" rx="30"', 'panel2');
+    add('rect', 'x="28" y="28" width="214" height="564" rx="24" stroke-width="7"', 'ring1');
+    add('rect', 'x="270" y="430" width="460" height="170" rx="26"', 'counter');
+    add('rect', 'x="270" y="565" width="460" height="35" rx="12"', 'wood');
+
+    // kid avatars
+    const kid = (x, k) => {
+      add('circle', `cx="${x}" cy="82" r="30"`, k);
+      add('circle', `cx="${x - 10}" cy="78" r="4"`, 'dot');
+      add('circle', `cx="${x + 10}" cy="78" r="4"`, 'dot');
+      add('path', `d="M${x - 10} 92 Q${x} 100 ${x + 10} 92"`, 'line');
+    };
+    kid(135, 'kid1'); kid(865, 'kid2');
+
+    // ingredient buttons
+    add('rect', 'x="50" y="140" width="170" height="170" rx="34"', 'btn1');
+    add('rect', 'x="50" y="340" width="170" height="170" rx="34"', 'btn1');
+    add('rect', 'x="780" y="140" width="170" height="170" rx="34"', 'btn2');
+    add('rect', 'x="780" y="340" width="170" height="170" rx="34"', 'btn2');
+    bread(add, 135, 230, 1.15);
+    tomato(add, 135, 425, 1.1);
+    cheeseWedge(add, 865, 230, 1.1);
+    lettuce(add, 865, 425, 1.05);
+    add('circle', 'cx="135" cy="425" r="74" fill="none" stroke-width="6" stroke-dasharray="14 10"', 'ring1');
+
+    // served guests: little plates on the wall
+    for (let i = 0; i < 8; i++) {
+      const x = 346 + i * 44;
+      add('circle', `cx="${x}" cy="583" r="12"`, i < 3 ? 'plateFilled' : 'plateEmpty');
+    }
+
+    // speech bubble with the recipe
+    add('path', 'd="M372 22 H628 Q650 22 650 44 V100 Q650 122 628 122 H520 L500 144 L480 122 H372 Q350 122 350 100 V44 Q350 22 372 22 Z"', 'bubble');
+    const rx = [400, 467, 534, 601];
+    bunTop(add, rx[0], 76, .48); cheeseSlice(add, rx[1], 74, .5); tomato(add, rx[2], 72, .42); bunTop(add, rx[3], 76, .48);
+    add('circle', `cx="${rx[2]}" cy="72" r="27" stroke-width="5"`, 'ring1');
+    for (const x of [rx[0], rx[1]]) add('path', `d="M${x + 6} 40 l7 7 l12 -14"`, 'check');
+
+    // bear guest
+    add('path', 'd="M410 430 Q412 330 500 330 Q588 330 590 430 Z"', 'shirt');
+    add('circle', 'cx="448" cy="190" r="26"', 'bear');
+    add('circle', 'cx="552" cy="190" r="26"', 'bear');
+    add('circle', 'cx="448" cy="190" r="13"', 'bearDark');
+    add('circle', 'cx="552" cy="190" r="13"', 'bearDark');
+    add('circle', 'cx="500" cy="250" r="76"', 'bear');
+    add('ellipse', 'cx="500" cy="278" rx="34" ry="25"', 'snout');
+    add('ellipse', 'cx="500" cy="265" rx="11" ry="8"', 'dot');
+    add('circle', 'cx="472" cy="236" r="7"', 'dot');
+    add('circle', 'cx="528" cy="236" r="7"', 'dot');
+    add('path', 'd="M488 287 Q500 298 512 287"', 'line');
+    add('circle', 'cx="448" cy="268" r="11"', 'blush');
+    add('circle', 'cx="552" cy="268" r="11"', 'blush');
+
+    // plate with the burger in progress, tomato falling in
+    add('ellipse', 'cx="500" cy="540" rx="130" ry="24"', 'plate');
+    bunBottom(add, 500, 516, 1.15);
+    cheeseSlice(add, 500, 494, 1.15);
+    tomatoSlice(add, 500, 452, 1.1);
+    add('path', 'd="M430 430 l-14 -10 M570 430 l14 -10 M500 422 v-14"', 'line');
+    return S;
+
+    function bunTop(add, x, y, s) {
+      add('path', `${T(x, y, s)} d="M-50 12 C-50 -30 -26 -44 0 -44 C26 -44 50 -30 50 12 Z"`, 'bread');
+      for (const [a, b] of [[-20, -22], [6, -30], [24, -14], [-4, -8]]) add('ellipse', `${T(x, y, s)} cx="${a}" cy="${b}" rx="5" ry="3"`, 'seed');
+    }
+    function bunBottom(add, x, y, s) { add('path', `${T(x, y, s)} d="M-50 -10 H50 V2 Q50 16 36 16 H-36 Q-50 16 -50 2 Z"`, 'bread'); }
+    function cheeseSlice(add, x, y, s) { add('path', `${T(x, y, s)} d="M-52 -8 H52 V4 H34 L28 18 L22 4 H-6 L-12 20 L-18 4 H-52 Z"`, 'cheese'); }
+    function tomatoSlice(add, x, y, s) { add('ellipse', `${T(x, y, s)} cx="0" cy="0" rx="48" ry="10"`, 'tomato'); }
+    function tomato(add, x, y, s) {
+      add('circle', `${T(x, y, s)} cx="0" cy="6" r="46"`, 'tomato');
+      add('path', `${T(x, y, s)} d="M0 -38 L-14 -50 L-4 -36 L-22 -32 L0 -30 L22 -32 L4 -36 L14 -50 Z"`, 'lettuce');
+      add('ellipse', `${T(x, y, s)} cx="-18" cy="-6" rx="9" ry="6"`, 'shine');
+    }
+    function bread(add, x, y, s) {
+      add('path', `${T(x, y, s)} d="M-56 26 V-6 C-56 -40 56 -40 56 -6 V26 Q56 34 48 34 H-48 Q-56 34 -56 26 Z"`, 'bread');
+      add('path', `${T(x, y, s)} d="M-26 -16 l-10 14 M0 -20 l-10 14 M26 -16 l-10 14"`, 'line');
+    }
+    function cheeseWedge(add, x, y, s) {
+      add('path', `${T(x, y, s)} d="M-54 28 V-2 L36 -38 L54 -24 V28 Z"`, 'cheese');
+      for (const [a, b, r] of [[-24, 8, 8], [10, -6, 6], [30, 12, 9]]) add('circle', `${T(x, y, s)} cx="${a}" cy="${b}" r="${r}"`, 'cheeseDark');
+    }
+    function lettuce(add, x, y, s) {
+      add('path', `${T(x, y, s)} d="M0 -48 C26 -44 40 -26 46 -4 C52 20 34 42 0 46 C-34 42 -52 20 -46 -4 C-40 -26 -26 -44 0 -48 Z"`, 'lettuce');
+      add('path', `${T(x, y, s)} d="M0 38 V-36 M0 0 L-20 -18 M0 16 L22 -4 M0 -16 L16 -30"`, 'line');
+    }
+  }
+
+  // ---------- painting ----------
+  function paint(S, P, pass) {
+    return S.map(([tag, attrs, k]) => {
+      const lineOnly = k === 'line' || k === 'check' || k === 'ring1';
+      if (pass === 'fill') {
+        if (lineOnly) return '';
+        const col = k === 'dot' ? P.inkFill : P[k];
+        if (!col) return '';
+        return `<${tag} ${attrs} fill="${col}"/>`;
+      }
+      if (pass === 'tex') {
+        if (lineOnly || k === 'dot' || !P[k] || P.noTex?.includes(k)) return '';
+        return `<${tag} ${attrs} fill="url(#${P.tex})"/>`;
+      }
+      // line pass
+      if (k === 'dot') return '';
+      const stroke = k === 'ring1' ? (P.ring || P.ink) : k === 'check' ? (P.check || P.ink) : P.ink;
+      const sw = /stroke-width/.test(attrs) ? '' : `stroke-width="${k === 'check' ? P.sw + 1.5 : P.sw}"`;
+      return `<${tag} ${attrs} fill="none" stroke="${stroke}" ${sw} stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>`;
+    }).join('');
+  }
+  const VB = 'viewBox="0 0 1000 620" role="img"';
+
+  // ---------- style A: crayon notebook ----------
+  const A = {
+    panel1: '#ffe5dc', panel2: '#e0ebff', counter: '#fff4dc', wood: '#e7bb8c', btn1: '#fffaf5', btn2: '#f8fbff',
+    bread: '#f2c27b', seed: '#fff6e0', cheese: '#ffd65a', cheeseDark: '#f0b429', tomato: '#f26b5b', lettuce: '#8fd16a', shine: '#fff',
+    bear: '#cf9f70', bearDark: '#a8784c', snout: '#f3dfc4', blush: '#ff9aa2', shirt: '#7fb8e8', plate: '#ffffff',
+    plateFilled: '#ffd65a', plateEmpty: '#fbf7ee', bubble: '#ffffff', kid1: '#ff7d63', kid2: '#5b9cf0',
+    ink: '#3b3631', inkFill: '#3b3631', sw: 3.6, ring: '#ff6a4d', check: '#2d9b5a', tex: 'hatchA', noTex: ['plate', 'bubble', 'btn1', 'btn2', 'plateEmpty', 'shine', 'seed']
+  };
+  // ---------- style B: cut paper ----------
+  const B = {
+    panel1: '#ff8a6b', panel2: '#6aa7ff', counter: '#fff6e6', wood: '#c7834a', btn1: '#fff1e9', btn2: '#eef5ff',
+    bread: '#f0b25c', seed: '#fff4dc', cheese: '#ffcf33', cheeseDark: '#e3a700', tomato: '#ea4a3a', lettuce: '#4cb35a', shine: '#ff8e80',
+    bear: '#b5793f', bearDark: '#8a5527', snout: '#f4d9b5', blush: '#ff8e9c', shirt: '#2f8f7a', plate: '#ffffff',
+    plateFilled: '#ffcf33', plateEmpty: '#d9c29c', bubble: '#ffffff', kid1: '#ffd1c2', kid2: '#d3e5ff',
+    ink: '#2a2420', inkFill: '#2a2420', sw: 0, tex: 'grainB'
+  };
+  // ---------- style C: riso print ----------
+  const C = {
+    panel1: '#ffd0e4', panel2: '#d4e0ff', counter: '#fff0b8', wood: '#ffd23f', btn1: '#f6f1e7', btn2: '#f6f1e7',
+    bread: '#ffd23f', seed: '#f6f1e7', cheese: '#ffd23f', cheeseDark: '#ff4fa0', tomato: '#ff4fa0', lettuce: '#3fb37f', shine: '#f6f1e7',
+    bear: '#ff9f6b', bearDark: '#ff4fa0', snout: '#ffe8a8', blush: '#ff4fa0', shirt: '#2a5cff', plate: '#f6f1e7',
+    plateFilled: '#ffd23f', plateEmpty: '#efe6d6', bubble: '#f6f1e7', kid1: '#ff4fa0', kid2: '#2a5cff',
+    ink: '#2a5cff', inkFill: '#1f3fb8', sw: 3.2, ring: '#ff4fa0', check: '#2a5cff', tex: 'dotsC', noTex: ['bubble', 'btn1', 'btn2', 'plate', 'seed', 'shine']
+  };
+
+  const S = scene();
+
+  const defs = `<defs>
+    <filter id="wobble" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter>
+    <filter id="crayon" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="1" seed="2" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -1.4 1" result="holes"/><feComposite in="SourceGraphic" in2="holes" operator="in" result="c"/><feTurbulence type="fractalNoise" baseFrequency=".04" numOctaves="2" seed="7"/><feDisplacementMap in="c" scale="3"/></filter>
+    <pattern id="hatchA" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><rect width="9" height="9" fill="none"/><line x1="0" y1="0" x2="0" y2="9" stroke="#fff" stroke-opacity=".42" stroke-width="3"/></pattern>
+    <filter id="paper" x="-10%" y="-10%" width="120%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".06" numOctaves="2" seed="9"/><feDisplacementMap in="SourceGraphic" scale="3" result="d"/><feDropShadow in="d" dx="3" dy="5" stdDeviation="0.6" flood-color="#3b2a14" flood-opacity=".28"/></filter>
+    <pattern id="grainB" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".7" fill="#000" fill-opacity=".07"/><circle cx="4" cy="4" r=".6" fill="#fff" fill-opacity=".18"/></pattern>
+    <pattern id="dotsC" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(18)"><circle cx="3.5" cy="3.5" r="1.6" fill="#f6f1e7" fill-opacity=".55"/></pattern>
+    <filter id="riso" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="1.2" numOctaves="1" seed="5" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 -0.9 1.05" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter>
+  </defs>`;
+
+  $('mockA').innerHTML = `<svg ${VB} aria-label="Cocina en estilo cuaderno de crayones">${defs}
+    <rect width="1000" height="620" fill="#fbf7ee"/>
+    ${Array.from({ length: 19 }, (_, i) => `<line x1="0" x2="1000" y1="${30 + i * 32}" y2="${30 + i * 32}" stroke="#a9c4e8" stroke-opacity=".45" stroke-width="1.2"/>`).join('')}
+    <line x1="262" x2="262" y1="0" y2="620" stroke="#f19a9a" stroke-opacity=".5" stroke-width="1.5"/>
+    <g filter="url(#crayon)">${paint(S, A, 'fill')}</g>
+    <g>${paint(S, A, 'tex')}</g>
+    <g filter="url(#wobble)">${paint(S, A, 'line')}${paint(S.filter(x => x[2] === 'dot'), A, 'fill')}</g>
+  </svg>`;
+
+  $('mockB').innerHTML = `<svg ${VB} aria-label="Cocina en estilo recortes de papel">${defs}
+    <rect width="1000" height="620" fill="#e8d5b5"/>
+    <rect width="1000" height="620" fill="url(#grainB)"/>
+    <g filter="url(#paper)">${paint(S, B, 'fill')}</g>
+    <g>${paint(S, B, 'tex')}</g>
+    <g>${S.filter(s => s[2] === 'line' || s[2] === 'check' || s[2] === 'ring1').length ? paint(S.filter(s => s[2] === 'check' || s[2] === 'ring1' || s[2] === 'line'), { ...B, sw: 5, ink: '#2a2420', ring: '#ff5b3b', check: '#1f7a3a' }, 'line') : ''}</g>
+  </svg>`;
+
+  $('mockC').innerHTML = `<svg ${VB} aria-label="Cocina en estilo imprenta de colores">${defs}
+    <rect width="1000" height="620" fill="#f6f1e7"/>
+    <g style="mix-blend-mode:multiply" filter="url(#riso)">${paint(S, C, 'fill')}</g>
+    <g>${paint(S, C, 'tex')}</g>
+    <g transform="translate(4 3)" style="mix-blend-mode:multiply" filter="url(#riso)">${paint(S, C, 'line')}</g>
+  </svg>`;
+
+  function $(id) { return document.getElementById(id); }
+})();
+</script>
