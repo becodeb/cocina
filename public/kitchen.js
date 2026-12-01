@@ -247,8 +247,70 @@
     order.idx++;
     if (order.idx >= order.stations.length) { completeOrder(); return; }
     Sfx.ding();
+    const next = station();
+    linkCarry(st, next);
+    const from = carrySource(st);
     startStation();
     renderAll();
+    if (from) flyCarry(from, carryTarget(next));
+  }
+
+  // ---------- one dish across stations ----------
+  // What a station produces travels to the next one, so kids see it is the same burger, cake or cookies.
+  function carriedIngredient(st) {
+    if (st.type === 'oven') return { carne: 'carne', bizcochuelo: 'bizcochuelo' }[st.item] || null;
+    if (st.type === 'robot') return st.item;
+    return null;
+  }
+  function linkCarry(prev, next) {
+    const id = carriedIngredient(prev);
+    if (id && (next.type === 'counter' || next.type === 'memory')) {
+      if (!next.recipe.includes(id)) next.recipe.splice(1, 0, id);
+      next.carry = id;
+      next.carryIndex = next.recipe.indexOf(id);
+    }
+    if (prev.type === 'robot' && next.type === 'repeat') next.inMold = true;
+  }
+  function carrySource(st) {
+    let el = null, art = '';
+    if (st.type === 'oven') { el = q('.ovenBox .inside'); art = itemArt(st.item, true); }
+    else if (st.type === 'counter' || st.type === 'memory') { el = q('#plateStack'); art = pic('dish', st.kind === 'cake' ? 'cake' : st.kind); }
+    else if (st.type === 'repeat') { el = q('#trayRow'); art = `<div class="flyRow">${Array.from({ length: Math.min(st.tray, 6) }, () => pic('ing', { id: st.item })).join('')}</div>`; }
+    else if (st.type === 'robot') { el = q('#bot'); art = pic('ing', { id: st.item }); }
+    if (!el) return null;
+    const r = el.getBoundingClientRect();
+    if (!r.width) return null;
+    return { rect: r, art };
+  }
+  function carryTarget(st) {
+    if (st.type === 'oven') return q('.ovenBox .inside');
+    if (st.type === 'counter' || st.type === 'memory') return q('.carryTray') || q('#plateStack');
+    if (st.type === 'repeat') return st.inMold ? q('.machineArt .mold') : q('.machineArt');
+    return null;
+  }
+  function flyCarry(from, dst) {
+    if (!dst) return;
+    const d = dst.getBoundingClientRect();
+    if (!d.width) return;
+    const size = Math.max(60, Math.min(from.rect.width, from.rect.height, 220));
+    const fly = document.createElement('div');
+    fly.className = 'carryFly';
+    fly.innerHTML = from.art;
+    const x0 = from.rect.left + from.rect.width / 2 - size / 2, y0 = from.rect.top + from.rect.height / 2 - size / 2;
+    const dsize = Math.max(50, Math.min(d.width, d.height, 220));
+    const x1 = d.left + d.width / 2 - dsize / 2, y1 = d.top + d.height / 2 - dsize / 2;
+    Object.assign(fly.style, { left: x0 + 'px', top: y0 + 'px', width: size + 'px', height: size + 'px' });
+    document.body.appendChild(fly);
+    dst.style.visibility = 'hidden';
+    busy = true;
+    // up and over in an arc, then settle into the next station
+    fly.animate([
+      { transform: 'translate(0, 0) scale(1)' },
+      { transform: `translate(${(x1 - x0) / 2}px, ${(y1 - y0) / 2 - 90}px) scale(1.15)`, offset: .5 },
+      { transform: `translate(${x1 - x0}px, ${y1 - y0}px) scale(${dsize / size})` }
+    ], { duration: 850, easing: 'ease-in-out', fill: 'forwards' });
+    Sfx.whoosh ? Sfx.whoosh() : Sfx.tap();
+    setTimeout(() => { fly.remove(); dst.style.visibility = ''; busy = false; Sfx.plop(); }, 870);
   }
 
   function completeOrder() {
@@ -674,7 +736,8 @@
   }
   function renderCounter(stage, st, freshIndex) {
     const layers = st.recipe.slice(0, st.placed).map((ing, i) => `<div class="lay${i === st.placed - 1 && freshIndex ? '' : ' old'}">${pic('layer', { id: layerName(ing, i, st) })}</div>`).join('');
-    stage.innerHTML = `<div class="counterArt"></div><div class="plateStack" id="plateStack"><div class="plateArt">${pic('plate')}</div>${layers}</div>`;
+    const tray = st.carry && st.placed <= st.carryIndex ? `<div class="carryTray box">${pic('ing', { id: st.carry })}</div>` : '';
+    stage.innerHTML = `<div class="counterArt"></div>${tray}<div class="plateStack" id="plateStack"><div class="plateArt">${pic('plate')}</div>${layers}</div>`;
   }
 
   function renderOven(stage, st) {

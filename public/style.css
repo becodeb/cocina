@@ -267,3 +267,10 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .testBoth small { font-size: 14px; color: #6b6672; margin-left: 4px; }
 .gauge.ready { animation: readyPulse .3s ease-in-out infinite alternate; }
 @keyframes readyPulse { from { transform: scale(1); } to { transform: scale(1.08); } }
+/* The dish travels from one station to the next. */
+.carryFly { position: fixed; z-index: 80; pointer-events: none; transform-origin: 50% 50%; display: flex; align-items: center; justify-content: center; }
+.carryFly > svg { width: 100%; height: 100%; }
+.carryFly .flyRow { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; width: 100%; }
+.carryFly .flyRow svg { width: 30%; }
+.carryTray { position: absolute; left: 6%; bottom: 14%; width: min(16%, 13vh); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 8px; background: #f3e2c7; border: 3px solid #3b3631; border-radius: 18px; box-shadow: 0 4px 0 rgba(59, 54, 49, .25); }
+.carryTray svg { width: 100%; }
