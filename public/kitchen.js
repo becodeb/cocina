@@ -86,9 +86,7 @@
     return { type: memory ? 'memory' : 'counter', kind, recipe, placed: 0, memory: Boolean(memory), revealUntil: 0 };
   }
   function oven(item) {
-    const width = [.26, .22, .19, .16][K.skill];
-    const start = rnd(.42, .58);
-    return { type: 'oven', item, zone: [start, start + width], ctl: null };
+    return { type: 'oven', item, zone: [.78, 1], ctl: null };
   }
   function repeat(item) {
     const target = [ri(3, 4), ri(4, 5), ri(5, 6), 6][K.skill];
@@ -366,27 +364,25 @@
 
   // ---------- oven controller (shared with "all at once") ----------
   function makeOven(zone) {
-    return { zone, needle: 0, holds: [new Set(), new Set(), new Set()], latch: [false, false, false], state: 'idle', wasAll: false, releaseAt: null, burntUntil: 0, sweep: 4200 };
+    return { zone, needle: 0, holds: [new Set(), new Set(), new Set()], latch: [false, false, false], state: 'idle', sweep: [3600, 4400, 5200, 6000][K.skill] || 4400 };
   }
   function holders(o) { let n = 0; for (let k = 0; k < K.kids; k++) if (o.holds[k].size || o.latch[k]) n++; return n; }
+  // Everyone holds their own button at the same time: the fire lights and the needle climbs.
+  // If anyone lets go the fire goes out and the needle slowly falls back. Reaching green cooks it.
   function ovenTick(o, dt, cb) {
     if (o.state === 'done') return;
-    if (o.state === 'burnt') { if (now() > o.burntUntil) { o.state = 'idle'; o.needle = 0; cb.reset && cb.reset(); } return; }
     const n = holders(o);
     if (n === K.kids) {
-      o.needle += dt / o.sweep;
-      o.wasAll = true; o.releaseAt = null;
+      o.needle = Math.min(1, o.needle + dt / o.sweep);
       if (o.state !== 'cooking') { o.state = 'cooking'; cb.cooking && cb.cooking(true); Sfx.sizzle(); }
-      if (o.needle >= 1) { o.needle = 1; burn(o, cb); }
-    } else if (o.wasAll) {
+      if (o.needle >= o.zone[0]) {
+        o.state = 'done';
+        for (let k = 0; k < 3; k++) { o.holds[k].clear(); o.latch[k] = false; }
+        cb.done();
+      }
+    } else {
       if (o.state === 'cooking') { o.state = 'idle'; cb.cooking && cb.cooking(false); }
-      if (o.releaseAt === null) o.releaseAt = now();
-      if (n === 0) {
-        o.wasAll = false; o.releaseAt = null;
-        if (o.needle >= o.zone[0] && o.needle <= o.zone[1]) { o.state = 'done'; cb.done(); }
-        else if (o.needle > o.zone[1]) burn(o, cb);
-        else cb.raw && cb.raw();
-      } else if (now() - o.releaseAt > 800) { o.wasAll = false; o.releaseAt = null; }
+      o.needle = Math.max(0, o.needle - dt / (o.sweep * 3));
     }
   }
   function burn(o, cb) {
@@ -404,8 +400,7 @@
     const svg = Draw.custom('-60 -62 120 70', g => {
       g.p('M-56 0 A56 56 0 0 1 56 0 Z', 'white');
       g.l(arc(0, zone[0], 44), '#ffe48a', 16);
-      g.l(arc(zone[0], zone[1], 44), '#8fd16a', 16);
-      g.l(arc(zone[1], 1, 44), '#7a4a30', 16);
+      g.l(arc(zone[0], 1, 44), '#8fd16a', 16);
     });
     return `<div class="gauge">${svg}<div class="needle"></div></div>`;
   }
@@ -567,7 +562,7 @@
       return mine.map(ing => `<button class="ctl" data-act="ing" data-id="${ing}" aria-label="${ing}">${pic('ing', { id: ing })}${guide && ing === next && !(st.memory && now() < st.revealUntil) ? guideHand(true) : ''}</button>`).join('');
     }
     if (st.type === 'oven') {
-      return `<button class="ctl big" data-hold="${k}" data-ctx="station" aria-label="Mantener apretado">${pic('hand', ['#ffd2c4', '#cfe2fb', '#cdeccf'][k])}${guide && k === 0 ? guideHand(true) : ''}</button>`;
+      return `<button class="ctl big" data-hold="${k}" data-ctx="station" aria-label="Mantener apretado">${pic('hand', ['#ffd2c4', '#cfe2fb', '#cdeccf'][k])}${guide ? guideHand(true) : ''}</button>`;
     }
     if (st.type === 'repeat') {
       const leverOwner = K.kids === 3 ? 2 : 0;
@@ -674,8 +669,9 @@
     const o = st.ctl;
     const cooked = o.state === 'done' || o.needle >= st.zone[0];
     const burnt = o.state === 'burnt';
-    stage.innerHTML = `<div class="ovenStack">${gaugeHTML(st.zone)}<div class="ovenBox${o.state === 'cooking' ? ' cooking' : ''}" id="ovenBox">${pic('oven')}<div class="glow"></div><div class="inside">${burnt ? pic('smoke') : itemArt(st.item, cooked)}</div></div></div>`;
+    stage.innerHTML = `<div class="ovenStack">${gaugeHTML(st.zone)}<div class="ovenBox${o.state === 'cooking' ? ' cooking' : ''}" id="ovenBox">${pic('oven')}<div class="glow"></div><div class="inside">${burnt ? pic('smoke') : itemArt(st.item, cooked)}</div></div>${flamesHTML('station')}</div>`;
     setNeedle(stage, o);
+    refreshHolds();
   }
 
   function renderRepeat(stage, st) {
@@ -1019,10 +1015,19 @@
     p.o.holds[p.k].delete(e.pointerId);
     refreshHolds();
   }
+  function flamesHTML(ctx) {
+    return `<div class="flames" data-ctx="${ctx}">${Array.from({ length: K.kids }, (_, k) => `<span data-k="${k}" style="--c:var(--kid${k})"></span>`).join('')}</div>`;
+  }
   function refreshHolds() {
     for (const b of qa('[data-hold]')) {
       const o = ovenFor(b); const k = +b.dataset.hold;
       b.classList.toggle('on', Boolean(o && (o.holds[k].size || o.latch[k])));
+    }
+    for (const f of qa('.flames span')) {
+      const ctx = f.parentNode.dataset.ctx;
+      const o = ctx === 'all' ? allOven : (station() && station().type === 'oven' ? station().ctl : null);
+      const k = +f.dataset.k;
+      f.classList.toggle('lit', Boolean(o && (o.holds[k].size || o.latch[k] || o.state === 'done')));
     }
   }
   const stationOvenCb = {
@@ -1148,7 +1153,7 @@
 
   function showAllAtOnce(ev) {
     if (!allOven || allOven.evStart !== ev.startedAt) {
-      allOven = makeOven([.5, .72]);
+      allOven = makeOven([.78, 1]);
       allOven.sweep = 5000;
       allOven.evStart = ev.startedAt;
       allOven.sent = Boolean(K.allSent[ev.startedAt]);
@@ -1183,7 +1188,8 @@
       return;
     }
     const holds = Array.from({ length: K.kids }, (_, k) => `<button class="ctl big" style="--c:var(--kid${k})" data-hold="${k}" data-ctx="all" aria-label="Mantener apretado">${pic('hand', ['#ffd2c4', '#cfe2fb', '#cdeccf'][k])}</button>`).join('');
-    overlay(`<div class="ovenStack">${gaugeHTML(allOven.zone)}<div class="ovenBox" id="allOvenBox">${pic('oven', { hot: true })}<div class="glow"></div></div></div><div class="holds">${holds}</div>`);
+    overlay(`<div class="ovenStack">${gaugeHTML(allOven.zone)}<div class="ovenBox" id="allOvenBox">${pic('oven', { hot: true })}<div class="glow"></div></div>${flamesHTML('all')}</div><div class="holds">${holds}</div>`);
+    refreshHolds();
     Sfx.go();
     setNeedle(q('#overlay'), allOven);
     refreshHolds();
