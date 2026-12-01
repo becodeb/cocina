@@ -292,3 +292,5 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .side .ctl.basketBtn { background: color-mix(in srgb, var(--fc) 45%, #fffdf8); border-color: color-mix(in srgb, var(--fc) 60%, var(--ink)); box-shadow: 0 6px 0 color-mix(in srgb, var(--fc) 60%, var(--ink)); }
 .fruit svg { transition: transform .15s ease, filter .15s ease; }
 .fruit.inFrame svg { transform: scale(1.4) translateY(-8%); filter: drop-shadow(0 0 6px var(--fc)) drop-shadow(0 0 12px var(--fc)); }
+/* Light mode for slow computers: same drawings without the crayon filters. */
+html.lite svg g[filter] { filter: none !important; }

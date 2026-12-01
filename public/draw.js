@@ -3,6 +3,14 @@
 // crayon fill (grainy), diagonal hatch texture, and a wobbly ink outline.
 (function () {
   'use strict';
+  // Light mode for slow computers: the crayon filters are the heaviest part of every drawing.
+  // It turns on with ?lite (or by itself when a kitchen measures a slow frame rate) and ?lite=0 turns it off.
+  try {
+    const lp = new URLSearchParams(location.search).get('lite');
+    if (lp === '0') localStorage.removeItem('cocina-lite');
+    else if (lp !== null) localStorage.setItem('cocina-lite', '1');
+    if (localStorage.getItem('cocina-lite') === '1') document.documentElement.classList.add('lite');
+  } catch (e) { /* storage blocked: keep full drawings */ }
 
   const PAL = {
     ink: '#3b3631', paper: '#fbf7ee', white: '#ffffff', cream: '#fffaf0',

@@ -26,12 +26,13 @@
     giantSent: saved.giantSent || {},
     allSent: saved.allSent || {},
     lastPhase: saved.lastPhase || 1,
+    doneCount: saved.doneCount || {},
     classId: saved.classId || null
   };
   function persist() {
     Net.store(KEY, {
       cid: K.cid, gid: K.gid, kids: K.kids, table: K.table, servedLog: K.servedLog.slice(-60), skill: K.skill,
-      seenPhase: K.seenPhase, guided: K.guided, giantSent: K.giantSent, allSent: K.allSent, lastPhase: K.lastPhase,
+      seenPhase: K.seenPhase, guided: K.guided, doneCount: K.doneCount, giantSent: K.giantSent, allSent: K.allSent, lastPhase: K.lastPhase,
       classId: K.classId
     });
   }
@@ -253,7 +254,7 @@
   function stationDone() {
     const st = station();
     if (!st) return;
-    markGuided(st.type);
+    markGuided(st.type, true);
     order.idx++;
     if (order.idx >= order.stations.length) { completeOrder(); return; }
     Sfx.ding();
@@ -378,10 +379,13 @@
     return 'neutral';
   }
 
-  function markGuided(type) {
-    if (!K.guided.includes(type)) { K.guided.push(type); persist(); }
+  // The pointing hand helps until a station has been finished once (counter) or twice (the harder machines).
+  function markGuided(type, finished) {
+    if (!finished) return;
+    K.doneCount[type] = (K.doneCount[type] || 0) + 1;
+    persist();
   }
-  function needsGuide(type) { return !K.guided.includes(type); }
+  function needsGuide(type) { return (K.doneCount[type] || 0) < (type === 'counter' ? 1 : 2); }
 
   // ---------- table / rewards ----------
   function seatGuest(guestId) {
@@ -1372,7 +1376,7 @@
   // If the team was dropped, the new kids pick their animal again.
   function resetLocalProgress() {
     K.table = { size: 5, seated: [], trophies: 0 };
-    K.servedLog = []; K.skill = 0; K.seenPhase = 0; K.guided = [];
+    K.servedLog = []; K.skill = 0; K.seenPhase = 0; K.guided = []; K.doneCount = {};
     K.giantSent = {}; K.allSent = {}; K.lastPhase = 1;
   }
   function onState(s) {
@@ -1440,10 +1444,25 @@
   }
 
   // ---------- main loop ----------
+  // Measure the first seconds of play; if this computer draws slowly, switch to light drawings for good.
+  const perf = { start: 0, frames: 0, done: document.documentElement.classList.contains('lite') };
+  function checkPerf(t) {
+    if (perf.done || mode !== 'kitchen' || document.hidden) return;
+    if (!perf.start) { perf.start = t; perf.frames = 0; return; }
+    perf.frames++;
+    if (t - perf.start < 5000) return;
+    perf.done = true;
+    const fps = perf.frames / ((t - perf.start) / 1000);
+    if (fps < 24) {
+      document.documentElement.classList.add('lite');
+      try { localStorage.setItem('cocina-lite', '1'); } catch (e) { /* ignore */ }
+    }
+  }
   function frame() {
     const t = now();
     const dt = Math.min(100, t - lastFrame);
     lastFrame = t;
+    checkPerf(t);
     if (mode === 'kitchen') {
       // play offline if the server never answered
       if (!srv && offlineSince && Date.now() - offlineSince > 5000 && !order) { closeOverlay(); newOrder(); }
