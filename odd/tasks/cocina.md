@@ -56,6 +56,10 @@ The teacher wants something more recreational than Programitos for the last clas
 TDD: off. The project has no test setup and the user did not ask for one.
 
 ## Progress
+- 2026-12-01 ~12:10 ART:
+  - Memory: ingredients go grey while the card shows and come back in colour when it flips. After two wrong taps the card shows again. Tested by forcing `memSandwich`: 4 grey while showing, 0 after the flip, shown again after 2 wrong taps.
+  - Robot: the goal fridge pulses and the start is marked. Footprints preview the plan, with a red X where it would bump and green when the plan reaches the fridge. Tested with `robotSandwich`.
+  - Deployed.
 - 2026-12-01 ~11:40 ART: board load.
   - With 13 teams, a burst of 180 plates froze the board page, because every state message redrew everything with heavy SVG. Redraws are now throttled to 1/s, and the team row only redraws on change.
   - The thermometer is about 25 plates × online kitchens; it refills and awards a big star when full.
