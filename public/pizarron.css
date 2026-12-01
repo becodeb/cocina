@@ -70,3 +70,5 @@
 .panel .teamsMini { display: flex; gap: 6px; flex-wrap: wrap; }
 .panel .teamsMini span { width: 46px; height: 46px; }
 .panel .teamsMini span.off { opacity: .2; filter: grayscale(1); }
+.thermoBox .fulls { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 4vh; max-width: 100%; }
+.thermoBox .fulls span { width: 4.2vh; aspect-ratio: 1; animation: pop .6s ease; }

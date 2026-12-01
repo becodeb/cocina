@@ -12,7 +12,6 @@
     turtle: '#8bbf5a', dino: '#6cc4a1', cat: '#b9b1a8', monkey: '#a8714a', owl: '#a7825c', bee: '#f5c400'
   };
   const PHASE_NAMES = ['Mesada', 'Horno de a dos', 'Máquina de repetir', 'Receta de memoria', 'Robot ayudante', 'Cinta de frutas', 'Todo mezclado'];
-  const MILESTONES = [50, 100, 200, 300];
 
   const TKEY = 'cocina-teacher-' + Net.sala;
   let token = Net.store(TKEY);
@@ -40,7 +39,13 @@
   }
 
   // ---------- render ----------
+  // State can arrive many times a second; drawing at most once a second keeps an old projector computer responsive.
+  let renderTimer = null, lastRender = 0;
   function render() {
+    if (!s || renderTimer) return;
+    renderTimer = setTimeout(() => { renderTimer = null; lastRender = Date.now(); renderNow(); }, Math.max(0, 1000 - (Date.now() - lastRender)));
+  }
+  function renderNow() {
     if (!s) return;
     renderMachines();
     renderParty();
@@ -77,19 +82,31 @@
     grid.innerHTML = show.map(p => `<span style="--c:${TEAM_COLOR[p.gid] || '#ccc'}">${pic('dish', p.dish)}</span>`).join('');
   }
 
+  // The thermometer fills per class size (about 25 plates per connected kitchen). When it is full the
+  // class earns a big star, the tube empties and starts again, so it never stalls at the top.
+  let lastFulls = null;
   function renderThermo() {
-    const max = 300;
-    const pct = Math.min(1, s.plates / max);
+    const teams = Math.max(1, (s.groups || []).filter(g => g.online).length);
+    const max = Math.max(50, Math.min(400, Math.round(teams * 25 / 10) * 10));
+    const fulls = Math.floor(s.plates / max);
+    const level = (s.plates - fulls * max) / max;
     const box = q('#thermo');
     if (!box.innerHTML) {
-      box.innerHTML = `<div class="tube"><div class="fillBar" id="fillBar"></div><div class="marks" id="marks"></div></div><div class="num" id="tNum"></div>`;
+      box.innerHTML = `<div class="fulls" id="fulls"></div><div class="tube"><div class="fillBar" id="fillBar"></div><div class="marks" id="marks"></div></div><div class="num" id="tNum"></div>`;
     }
-    q('#fillBar').style.height = (pct * 100) + '%';
+    q('#fillBar').style.height = (level * 100) + '%';
     q('#tNum').textContent = s.plates;
-    q('#marks').innerHTML = MILESTONES.map(m => `<span class="${s.plates >= m ? 'on' : ''}" style="bottom:${(m / max) * 100}%">${pic('star', 'yellow')}</span>`).join('');
+    q('#marks').innerHTML = [.25, .5, .75].map(m => `<span class="${level >= m ? 'on' : ''}" style="bottom:${m * 100}%">${pic('star', 'yellow')}</span>`).join('');
+    q('#fulls').innerHTML = Array.from({ length: Math.min(fulls, 6) }, () => `<span>${pic('star', 'yellow')}</span>`).join('');
+    if (lastFulls !== null && fulls > lastFulls) { confetti(120); Sfx.fanfare(); }
+    lastFulls = fulls;
   }
 
+  let lastTeamsKey = '';
   function renderTeams() {
+    const key = (s.groups || []).map(g => `${g.id}:${g.online ? 1 : 0}:${g.plates}`).join(',');
+    if (key === lastTeamsKey) return;
+    lastTeamsKey = key;
     const byId = Object.fromEntries((s.groups || []).map(g => [g.id, g]));
     q('#teamsRow').innerHTML = Draw.TEAMS.map(id => {
       const g = byId[id];
