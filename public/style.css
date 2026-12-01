@@ -144,7 +144,7 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* oven */
 .ovenStack { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-.ovenBox { position: relative; height: 70%; aspect-ratio: 128 / 124; flex: none; }
+.ovenBox { position: relative; height: 62%; aspect-ratio: 128 / 124; flex: none; }
 .ovenBox .inside { position: absolute; left: 22%; right: 22%; top: 40%; height: 34%; display: flex; align-items: center; justify-content: center; }
 .ovenBox .inside svg { width: 100%; }
 .ovenBox.cooking .glow { opacity: 1; }
@@ -258,7 +258,10 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 
 /* Oven: one flame per kid, lit while that kid holds; all lit = the oven cooks. */
 .flames { display: flex; gap: 22px; justify-content: center; margin-top: 6px; flex: none; }
-.flames span { width: 44px; height: 44px; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); border: 3px dashed #b9b2a6; background: transparent; transition: background .15s; }
+.flames span { width: 38px; height: 38px; border-radius: 50% 0 50% 50%; transform: rotate(-45deg); border: 3px dashed #b9b2a6; background: transparent; transition: background .15s; }
 .flames span.lit { border: 3px solid #3b3631; background: var(--c); animation: flicker .35s ease-in-out infinite alternate; }
 @keyframes flicker { from { transform: rotate(-45deg) scale(1); } to { transform: rotate(-45deg) scale(1.15); } }
 .ctl.on .hand { display: none; }
+.testBoth { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 60; display: flex; align-items: center; gap: 4px; padding: 4px 12px; border: 2px dashed #8a8378; border-radius: 999px; background: #fffdf7; font-family: inherit; cursor: pointer; flex: none; }
+.testBoth svg { width: 28px; height: 28px; }
+.testBoth small { font-size: 14px; color: #6b6672; margin-left: 4px; }

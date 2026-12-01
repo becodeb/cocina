@@ -734,6 +734,7 @@
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.hold !== undefined) { e.preventDefault(); holdDown(b, e); return; }
+      if (b.dataset.holdall !== undefined) { e.preventDefault(); holdAllForTesting(b.dataset.holdall); return; }
       if (b.dataset.shoo !== undefined) { e.preventDefault(); shoo(+b.dataset.shoo, b); return; }
       if (b.dataset.act) { e.preventDefault(); b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 110); act(b.dataset.act, b); }
     });
@@ -1015,8 +1016,20 @@
     p.o.holds[p.k].delete(e.pointerId);
     refreshHolds();
   }
+  // Test rooms (anything but the school's "1ro") get a button that presses every kid's side at once,
+  // so the oven can be tried from a computer without a touch screen.
+  const TEST_ROOM = Net.sala !== '1ro';
   function flamesHTML(ctx) {
-    return `<div class="flames" data-ctx="${ctx}">${Array.from({ length: K.kids }, (_, k) => `<span data-k="${k}" style="--c:var(--kid${k})"></span>`).join('')}</div>`;
+    const test = TEST_ROOM ? `<button class="testBoth" data-holdall="${ctx}">${pic('hand', '#ffd2c4')}${pic('hand', '#cfe2fb')}<small>prueba: apretar todos</small></button>` : '';
+    return `<div class="flames" data-ctx="${ctx}">${Array.from({ length: K.kids }, (_, k) => `<span data-k="${k}" style="--c:var(--kid${k})"></span>`).join('')}</div>${test}`;
+  }
+  function holdAllForTesting(ctx) {
+    const o = ctx === 'all' ? allOven : (station() && station().type === 'oven' ? station().ctl : null);
+    if (!o || o.state === 'done') return;
+    const on = !o.latch.slice(0, K.kids).every(Boolean);
+    for (let k = 0; k < K.kids; k++) o.latch[k] = on;
+    Sfx.tap();
+    refreshHolds();
   }
   function refreshHolds() {
     for (const b of qa('[data-hold]')) {
