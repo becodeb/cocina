@@ -56,6 +56,10 @@ The teacher wants something more recreational than Programitos for the last clas
 TDD: off. The project has no test setup and the user did not ask for one.
 
 ## Progress
+- 2026-12-01 09:42 ART: classes fit to the bell times 14:15, 15:20 and 16:10 (room `1ro` only).
+  - The final lands 2 min before the bell, even if the clock was paused, and the room resets 3 min after it for the next division, on the same computers.
+  - The board counts down to the bell.
+  - Checks: fitting simulated for several start times; a local run with a bell 20 min away reported `endAt`; the auto start → final → picker flow passed again; the live version is served.
 - 2026-12-01 00:45 ART, after the teacher tried it.
   - Requests:
     - The waiting screen reads "Esperando al profe".
