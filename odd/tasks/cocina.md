@@ -56,6 +56,11 @@ The teacher wants something more recreational than Programitos for the last clas
 TDD: off. The project has no test setup and the user did not ask for one.
 
 ## Progress
+- 2026-12-01 ~11:25 ART:
+  - Fruit belt: tinted baskets show every fruit of their colour; the fruit inside the frame grows and glows.
+  - Late joining: a kitchen that joins after the class started picks a team (taken ones greyed) and plays the current phase (tested: phase 3, played the oven).
+  - Teacher can switch machines off ("Apagar máquinas"). The choice persists across the automatic reset, arrivals for those machines are skipped, and the board crosses them out. Tested with memory and oven off at phase 4: only counter/repeat orders and no arrival.
+  - Panel renamed "Botones del profe". Deployed.
 - 2026-12-01 ~12:10 ART:
   - Memory: ingredients go grey while the card shows and come back in colour when it flips. After two wrong taps the card shows again. Tested by forcing `memSandwich`: 4 grey while showing, 0 after the flip, shown again after 2 wrong taps.
   - Robot: the goal fridge pulses and the start is marked. Footprints preview the plan, with a red X where it would bump and green when the plan reaches the fridge. Tested with `robotSandwich`.
