@@ -86,7 +86,9 @@
     return { type: memory ? 'memory' : 'counter', kind, recipe, placed: 0, memory: Boolean(memory), revealUntil: 0 };
   }
   function oven(item) {
-    return { type: 'oven', item, zone: [.78, 1], ctl: null };
+    const width = [.24, .2, .17, .14][K.skill] || .2;
+    const start = rnd(.5, .62);
+    return { type: 'oven', item, zone: [start, start + width], ctl: null };
   }
   function repeat(item) {
     const target = [ri(3, 4), ri(4, 5), ri(5, 6), 6][K.skill];
@@ -364,26 +366,35 @@
 
   // ---------- oven controller (shared with "all at once") ----------
   function makeOven(zone) {
-    return { zone, needle: 0, holds: [new Set(), new Set(), new Set()], latch: [false, false, false], state: 'idle', sweep: [3600, 4400, 5200, 6000][K.skill] || 4400 };
+    return { zone, needle: 0, holds: [new Set(), new Set(), new Set()], latch: [false, false, false], state: 'idle', ready: false, burntUntil: 0, sweep: 4200 };
   }
   function holders(o) { let n = 0; for (let k = 0; k < K.kids; k++) if (o.holds[k].size || o.latch[k]) n++; return n; }
   // Everyone holds their own button at the same time: the fire lights and the needle climbs.
-  // If anyone lets go the fire goes out and the needle slowly falls back. Reaching green cooks it.
+  // Letting go while the needle is in the green cooks it. Holding too long burns it.
+  // Letting go too early just stops the fire, and the needle slowly falls back.
   function ovenTick(o, dt, cb) {
     if (o.state === 'done') return;
+    if (o.state === 'burnt') { if (now() > o.burntUntil) { o.state = 'idle'; o.needle = 0; cb.reset && cb.reset(); } return; }
     const n = holders(o);
     if (n === K.kids) {
       o.needle = Math.min(1, o.needle + dt / o.sweep);
       if (o.state !== 'cooking') { o.state = 'cooking'; cb.cooking && cb.cooking(true); Sfx.sizzle(); }
-      if (o.needle >= o.zone[0]) {
-        o.state = 'done';
-        for (let k = 0; k < 3; k++) { o.holds[k].clear(); o.latch[k] = false; }
-        cb.done();
-      }
+      if (o.needle > o.zone[1]) burn(o, cb);
     } else {
-      if (o.state === 'cooking') { o.state = 'idle'; cb.cooking && cb.cooking(false); }
+      if (o.state === 'cooking') {
+        o.state = 'idle'; cb.cooking && cb.cooking(false);
+        if (o.needle >= o.zone[0] && o.needle <= o.zone[1]) {
+          o.state = 'done';
+          for (let k = 0; k < 3; k++) { o.holds[k].clear(); o.latch[k] = false; }
+          cb.done();
+          return;
+        }
+        cb.raw && cb.raw();
+      }
       o.needle = Math.max(0, o.needle - dt / (o.sweep * 3));
     }
+    const ready = o.state === 'cooking' && o.needle >= o.zone[0];
+    if (ready !== o.ready) { o.ready = ready; for (const g of qa('.gauge')) g.classList.toggle('ready', ready); }
   }
   function burn(o, cb) {
     o.state = 'burnt'; o.burntUntil = now() + 1600; o.wasAll = false;
@@ -400,7 +411,8 @@
     const svg = Draw.custom('-60 -62 120 70', g => {
       g.p('M-56 0 A56 56 0 0 1 56 0 Z', 'white');
       g.l(arc(0, zone[0], 44), '#ffe48a', 16);
-      g.l(arc(zone[0], 1, 44), '#8fd16a', 16);
+      g.l(arc(zone[0], zone[1], 44), '#8fd16a', 16);
+      g.l(arc(zone[1], 1, 44), '#7a4a30', 16);
     });
     return `<div class="gauge">${svg}<div class="needle"></div></div>`;
   }
@@ -1166,7 +1178,7 @@
 
   function showAllAtOnce(ev) {
     if (!allOven || allOven.evStart !== ev.startedAt) {
-      allOven = makeOven([.78, 1]);
+      allOven = makeOven([.5, .72]);
       allOven.sweep = 5000;
       allOven.evStart = ev.startedAt;
       allOven.sent = Boolean(K.allSent[ev.startedAt]);
