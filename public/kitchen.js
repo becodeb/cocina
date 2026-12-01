@@ -66,6 +66,7 @@
   const DECOS = ['frutilla', 'chocolate', 'crema'];
   const KID_FRUITS = [['apple', 'strawberry', 'cherry'], ['pear', 'grapes', 'kiwi'], ['banana', 'lemon']];
   const KID_COLOR_ART = ['apple', 'pear', 'banana'];
+  const FRUIT_TINT = ['#ff8f80', '#8fd16a', '#ffd54a'];
   const STATION_ICON = { counter: 1, oven: 2, repeat: 3, memory: 4, robot: 5, belt: 6, pattern: 7 };
 
   function owner(ing, kind) { const i = BINS[kind].indexOf(ing); return i < 0 ? 0 : i % K.kids; }
@@ -655,7 +656,7 @@
       return h;
     }
     if (st.type === 'belt') {
-      return `<button class="ctl big" data-act="catch" data-kid="${k}" aria-label="Atrapar">${basketArt(k)}${guide && k === 0 ? guideHand(true) : ''}</button>`;
+      return `<button class="ctl big basketBtn" data-act="catch" data-kid="${k}" style="--fc:${FRUIT_TINT[k]}" aria-label="Atrapar">${basketArt(k)}${guide && k === 0 ? guideHand(true) : ''}</button>`;
     }
     if (st.type === 'pattern') {
       const mine = DECOS.filter((_, i) => i % K.kids === k);
@@ -682,9 +683,12 @@
       g.at(0, 40, 1, () => { g.r(-6, -78, 12, 80, 5, 'steel'); g.c(0, -80, 16, 'red'); }, pulled ? 40 : -20);
     });
   }
+  // Each basket shows every fruit of its colour, so kids see "all the red ones are mine", not just one fruit.
   function basketArt(k) {
+    const fruits = KID_FRUITS[k];
+    const spots = fruits.length === 3 ? [[-26, -20, .36], [26, -20, .36], [0, -32, .4]] : [[-15, -24, .42], [15, -24, .42]];
     return Draw.custom('-60 -60 120 120', g => {
-      g.at(0, -22, .55, () => Draw.FRUIT[KID_COLOR_ART[k]](g));
+      fruits.forEach((id, i) => g.at(spots[i][0], spots[i][1], spots[i][2], () => Draw.FRUIT[id](g)));
       g.p('M-50 0 H50 L40 48 H-40 Z', 'wood');
       g.l('M-44 16 H44 M-40 32 H40 M-20 0 L-16 48 M0 0 V48 M20 0 L16 48', '#a0703f', 2.5);
       g.l('M-40 0 Q0 -60 40 0', null, 5);
@@ -1074,16 +1078,22 @@
       const id = pick(KID_FRUITS[kid]);
       const e = document.createElement('div');
       e.className = 'fruit';
+      e.style.setProperty('--fc', FRUIT_TINT[kid]);
       e.innerHTML = pic('fruit', id);
       lane.appendChild(e);
       const f = { id, kid, el: e, x: w, state: 'move' };
       e.style.transform = `translateX(${w}px)`;
       st.fruits.push(f);
     }
+    // The fruit inside the dashed frame grows and glows in its colour: that is the one to catch now.
+    const frame = q('#frame');
+    const fl = frame ? frame.offsetLeft - frame.offsetWidth / 2 : -1, fr = frame ? fl + frame.offsetWidth : -1;
     for (const f of st.fruits) {
       if (f.state !== 'move' || !f.el) continue;
       f.x -= st.speed * dt;
       f.el.style.transform = `translateX(${f.x}px)`;
+      const cx = f.x + f.el.offsetWidth / 2;
+      f.el.classList.toggle('inFrame', cx > fl && cx < fr);
       if (f.x < -f.el.offsetWidth) { f.state = 'gone'; f.el.remove(); }
     }
     st.fruits = st.fruits.filter(f => f.state === 'move' || f.state === 'caught' || f.state === 'splat');
