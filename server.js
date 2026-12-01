@@ -325,6 +325,8 @@ function sendJson(res, status, body) {
   res.end(JSON.stringify(body));
 }
 
+const BUILD = Date.now().toString(36);
+
 function serveStatic(req, res, pathname) {
   let rel = pathname;
   if (rel === '/' || rel === '') rel = '/index.html';
@@ -334,6 +336,17 @@ function serveStatic(req, res, pathname) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('No existe'); return; }
     const ext = path.extname(file).toLowerCase();
+    if (ext === '.html') {
+      // Cloudflare caches .js and .css for hours whatever this server says, so each start
+      // stamps the asset links with a new version and a deploy reaches every computer on reload.
+      fs.readFile(file, 'utf8', (e, html) => {
+        if (e) { res.writeHead(500); res.end(); return; }
+        const body = html.replace(/(src|href)="([^"?:]+\.(?:js|css))"/g, `$1="$2?v=${BUILD}"`);
+        res.writeHead(200, { 'Content-Type': TYPES[ext], 'Cache-Control': 'no-cache' });
+        res.end(req.method === 'HEAD' ? undefined : body);
+      });
+      return;
+    }
     res.writeHead(200, {
       'Content-Type': TYPES[ext] || 'application/octet-stream',
       'Content-Length': st.size,
