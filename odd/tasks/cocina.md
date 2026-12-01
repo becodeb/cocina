@@ -56,6 +56,10 @@ The teacher wants something more recreational than Programitos for the last clas
 TDD: off. The project has no test setup and the user did not ask for one.
 
 ## Progress
+- 2026-12-01 ~11:40 ART, review pass:
+  - Light mode: crayon filters off below 24 fps (measured in the first 5 s of play), with `?lite` / `?lite=0` to force it.
+  - The guiding hand now shows until the counter has been finished once and each other machine twice.
+  - The full local e2e passed after all of the day's changes: phases 1–7, giant, mice, all-at-once, hands up, final; 17 plates on the board; no errors. Deployed.
 - 2026-12-01 ~11:25 ART:
   - Fruit belt: tinted baskets show every fruit of their colour; the fruit inside the frame grows and glows.
   - Late joining: a kitchen that joins after the class started picks a team (taken ones greyed) and plays the current phase (tested: phase 3, played the oven).
