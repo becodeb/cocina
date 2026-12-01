@@ -56,6 +56,13 @@ The teacher wants something more recreational than Programitos for the last clas
 TDD: off. The project has no test setup and the user did not ask for one.
 
 ## Progress
+- 2026-12-01 00:45 ART, after the teacher tried it.
+  - Requests:
+    - The waiting screen reads "Esperando al profe".
+    - Sandwich layers stack closer together (8a04d61).
+    - Everything runs automatically, while the teacher can still use the buttons (c38c90e). The class starts 30 s after the first team joins. Four minutes after the final, or after 20 min with no kitchen online, the room resets and the kitchens go back to the team picker. The teacher panel no longer opens by itself.
+  - Fix: Cloudflare was caching .js/.css for 4 h despite `no-cache`, so the HTML now stamps asset links with `?v=<build>` (0f60dd2). The cache was purged.
+  - Checked locally with short timers: auto start, final, auto reset to the picker, no errors. Live: the new assets are served and Cloudflare cache shows MISS.
 - 2026-12-01 00:02 ART (T4): Coolify app `fqgskobp55ndknlal0hgieam`, dockerfile build pack, branch `feat/cocina`, deployed 26dd875.
   - `/health` returned ok after 90 s.
   - The e2e script ran against https://cocina.becode.com.ar in room `prueba3`. Every phase and station came up (counter, oven, repeat, memory, robot, belt, pattern). Every teacher action returned 200.
