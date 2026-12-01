@@ -56,6 +56,13 @@ The teacher wants something more recreational than Programitos for the last clas
 TDD: off. The project has no test setup and the user did not ask for one.
 
 ## Progress
+- 2026-12-01 ~11:10 ART: dish continuity between stations. What a station produces flies in an arc to the next one:
+  - oven → board beside the plate, and the counter recipe uses that ingredient;
+  - counter → oven;
+  - repeat → oven;
+  - robot → counter tray or the machine's mold.
+
+  Checked locally with a burger: the patty was seen mid-flight and landed on the board; the recipe had `carne` at index 1; the board emptied when the patty was placed; no errors. Deployed.
 - 2026-12-01 ~10:40 ART: the teacher wanted burning back and real holding.
   - Final oven: everyone holds (flames per kid). Letting go in the green cooks it; holding past the green burns it, with smoke and a retry. The gauge pulses in the green.
   - Test rooms get a "prueba: apretar todos" button for mouse testing.
