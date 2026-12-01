@@ -247,8 +247,7 @@
   setInterval(tickClock, 500);
   window.addEventListener('resize', () => { lastPlates = -1; render(); });
 
-  // Open the panel on first visit to an unstarted class so the teacher finds the start button.
-  setTimeout(() => { if (s && !s.started && isTeacher) { q('#panel').hidden = false; renderPanel(); } }, 1200);
+  // The class starts on its own, so the panel stays closed until the teacher opens it with the pencil.
 
   window.__board = { get state() { return s; }, get isTeacher() { return isTeacher; } };
 })();

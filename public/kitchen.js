@@ -25,12 +25,14 @@
     guided: saved.guided || [],
     giantSent: saved.giantSent || {},
     allSent: saved.allSent || {},
-    lastPhase: saved.lastPhase || 1
+    lastPhase: saved.lastPhase || 1,
+    classId: saved.classId || null
   };
   function persist() {
     Net.store(KEY, {
       cid: K.cid, gid: K.gid, kids: K.kids, table: K.table, servedLog: K.servedLog.slice(-60), skill: K.skill,
-      seenPhase: K.seenPhase, guided: K.guided, giantSent: K.giantSent, allSent: K.allSent, lastPhase: K.lastPhase
+      seenPhase: K.seenPhase, guided: K.guided, giantSent: K.giantSent, allSent: K.allSent, lastPhase: K.lastPhase,
+      classId: K.classId
     });
   }
   persist();
@@ -1216,8 +1218,29 @@
   }
 
   // ---------- server state ----------
+  // A new class on the server (automatic reset or the teacher's restart) clears this kitchen's progress.
+  // If the team was dropped, the new kids pick their animal again.
+  function resetLocalProgress() {
+    K.table = { size: 5, seated: [], trophies: 0 };
+    K.servedLog = []; K.skill = 0; K.seenPhase = 0; K.guided = [];
+    K.giantSent = {}; K.allSent = {}; K.lastPhase = 1;
+  }
   function onState(s) {
     srv = s;
+    if (s.classId && s.classId !== K.classId) {
+      const first = !K.classId;
+      K.classId = s.classId;
+      if (!first) {
+        resetLocalProgress();
+        persist();
+        if (mode === 'kitchen') {
+          const kept = (s.groups || []).some(g => g.id === K.gid);
+          if (!kept) { changeTeam(); return; }
+          order = null;
+          buildKitchen();
+        }
+      } else persist();
+    }
     if (mode === 'pick') { renderPicker(); return; }
     if (mode !== 'kitchen') return;
     offlineSince = 0;
@@ -1234,7 +1257,7 @@
     if (overlayMode === 'handsUp') closeOverlay();
 
     if (!s.started) {
-      if (overlayMode !== 'waiting') { overlayMode = 'waiting'; overlay(`<div class="art open" style="aspect-ratio:1;width:min(34vw,34vh)">${pic('team', { id: K.gid, mood: 'happy' })}</div><div class="sub">Esperando a la seño</div>`); }
+      if (overlayMode !== 'waiting') { overlayMode = 'waiting'; overlay(`<div class="art open" style="aspect-ratio:1;width:min(34vw,34vh)">${pic('team', { id: K.gid, mood: 'happy' })}</div><div class="sub">Esperando al profe</div>`); }
       return;
     }
     if (overlayMode === 'waiting') closeOverlay();

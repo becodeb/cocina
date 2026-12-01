@@ -45,12 +45,23 @@ const GIANT_MAX_MS = 5 * 60 * 1000;
 const ALL_AT_ONCE_COUNTDOWN_MS = 10 * 1000;
 const ALL_AT_ONCE_MAX_MS = 60 * 1000;
 const CELEBRATION_MS = 9000;
+// Everything runs on its own: the class starts a little after the first team joins,
+// and some minutes after the final (or when every kitchen has been gone a long time)
+// the room resets so the next class picks teams again. The teacher can still override.
+const AUTO_START_MS = Number(process.env.AUTO_START_MS || 30 * 1000);
+const RESET_AFTER_FINAL_MS = Number(process.env.RESET_AFTER_FINAL_MS || 4 * 60 * 1000);
+const RESET_WHEN_EMPTY_MS = Number(process.env.RESET_WHEN_EMPTY_MS || 20 * 60 * 1000);
+const newClassId = () => Math.random().toString(36).slice(2, 10);
 
 const rooms = new Map();
 
 function newRoom(sala) {
   return {
     sala,
+    classId: newClassId(),
+    autoStartAt: null,
+    finalAt: null,
+    lastKitchenAt: Date.now(),
     token: null,
     version: 0,
     started: false,
@@ -93,6 +104,8 @@ function view(r) {
   }
   return {
     sala: r.sala,
+    classId: r.classId,
+    autoStartAt: r.autoStartAt,
     serverNow: Date.now(),
     started: r.started,
     paused: r.paused,
@@ -127,6 +140,7 @@ function startEvent(r, type) {
   r.evDone[type] = true;
   if (type === 'final') {
     r.final = true;
+    r.finalAt = Date.now();
     r.event = null;
     return;
   }
@@ -167,8 +181,23 @@ function checkEventCompletion(r) {
   return false;
 }
 
+function resetRoom(r, keepOnlineTeams) {
+  const keep = { token: r.token, clients: r.clients, online: r.online, groups: r.groups };
+  Object.assign(r, newRoom(r.sala), { token: keep.token, clients: keep.clients, online: keep.online });
+  if (keepOnlineTeams) {
+    for (const [id, g] of Object.entries(keep.groups)) {
+      if ((keep.online[id] || 0) > 0) r.groups[id] = { id, kids: g.kids, cid: g.cid, plates: 0 };
+    }
+  }
+}
+
 function tickRoom(r, dtSec) {
   let changed = false;
+  const now = Date.now();
+  if (onlineGroupIds(r).length) r.lastKitchenAt = now;
+  if (!r.started && r.autoStartAt && now >= r.autoStartAt) { r.started = true; r.autoStartAt = null; changed = true; }
+  if (r.final && r.finalAt && now - r.finalAt > RESET_AFTER_FINAL_MS) { resetRoom(r, false); return true; }
+  if (r.started && !r.final && now - r.lastKitchenAt > RESET_WHEN_EMPTY_MS) { resetRoom(r, false); return true; }
   if (r.started && !r.paused && !r.final) {
     r.elapsed += dtSec;
     let phase = 1;
@@ -216,7 +245,7 @@ function handleAction(r, a) {
   }
   if (TEACHER_ACTIONS.has(type)) {
     if (!r.token || a.token !== r.token) return { status: 403, body: { ok: false, error: 'not the teacher' } };
-    if (type === 'start') { r.started = true; r.paused = false; }
+    if (type === 'start') { r.started = true; r.paused = false; r.autoStartAt = null; }
     else if (type === 'pause') r.paused = true;
     else if (type === 'resume') r.paused = false;
     else if (type === 'handsUp') r.handsUp = Boolean(a.on);
@@ -226,13 +255,8 @@ function handleAction(r, a) {
       r.started = true;
       startEvent(r, a.event);
     } else if (type === 'restart') {
-      const keep = { token: r.token, clients: r.clients, online: r.online, groups: r.groups };
-      const fresh = newRoom(r.sala);
-      Object.assign(r, fresh, { token: keep.token, clients: keep.clients, online: keep.online });
       // Keep the teams that are connected, with their counters reset.
-      for (const [id, g] of Object.entries(keep.groups)) {
-        if ((keep.online[id] || 0) > 0) r.groups[id] = { id, kids: g.kids, cid: g.cid, plates: 0 };
-      }
+      resetRoom(r, true);
     }
     broadcast(r);
     return { status: 200, body: { ok: true } };
@@ -247,6 +271,7 @@ function handleAction(r, a) {
     g.kids = kids;
     g.cid = String(a.cid || '').slice(0, 40);
     r.groups[gid] = g;
+    if (!r.started && !r.autoStartAt) r.autoStartAt = Date.now() + AUTO_START_MS;
     broadcast(r);
     return { status: 200, body: { ok: true } };
   }
