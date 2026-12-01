@@ -172,7 +172,8 @@
 
   function tickClock() {
     if (s) {
-      const e = Math.floor(Net.elapsed(s));
+      // With a real bell time the clock counts down to the end of the class; otherwise it counts up.
+      const e = s.endAt && s.started ? Math.max(0, Math.floor((Net.localTime(s.endAt) - Date.now()) / 1000)) : Math.floor(Net.elapsed(s));
       const m = Math.floor(e / 60), sec = e % 60;
       const c = q('#clock');
       c.textContent = `${String(m).padStart(2, '0')}:${String(sec).padStart(2, '0')}`;
@@ -213,7 +214,7 @@
       <div class="row"><b>Equipos</b><div class="teamsMini">${teams}</div></div>
       <div class="row"><b>Compus</b><code>${kitchenUrl}</code></div>
       <div class="row"><b>Pizarrón</b><code>${boardUrl}</code></div>
-      <p class="note">El plan de 45 minutos avanza solo: cada pocos minutos llega una máquina nueva y hay eventos a los 14, 26, 38 y 44 minutos. Los botones de arriba sirven para adelantar o repetir algo. Para cambiar el equipo de una compu, tocá tres veces su animal arriba a la izquierda.</p>
+      <p class="note">La clase arranca sola cuando entra el primer equipo y se ajusta al timbre (14:15, 15:20 y 16:10): el gran final llega 2 minutos antes y, 3 minutos después, las compus vuelven a elegir animal para el curso siguiente. En el medio llegan solas las máquinas y los eventos. Los botones de arriba sirven para adelantar o repetir algo. Para cambiar el equipo de una compu, tocá tres veces su animal arriba a la izquierda.</p>
       <div class="row"><b>Empezar de cero</b><button class="pb danger${confirmRestart ? ' on' : ''}" data-p="restart">${confirmRestart ? 'Tocá otra vez para reiniciar' : 'Reiniciar la clase'}</button></div>`;
   }
 

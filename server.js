@@ -49,7 +49,37 @@ const CELEBRATION_MS = 9000;
 // and some minutes after the final (or when every kitchen has been gone a long time)
 // the room resets so the next class picks teams again. The teacher can still override.
 const AUTO_START_MS = Number(process.env.AUTO_START_MS || 30 * 1000);
-const RESET_AFTER_FINAL_MS = Number(process.env.RESET_AFTER_FINAL_MS || 4 * 60 * 1000);
+const RESET_AFTER_FINAL_MS = Number(process.env.RESET_AFTER_FINAL_MS || 3 * 60 * 1000);
+// Real class end times (Argentina, UTC-3) for the school's room. The plan stretches or shrinks
+// so the final celebration lands FINAL_BEFORE_END_MS before the bell and kids can pack up.
+const CLASS_ENDS = String(process.env.CLASS_ENDS || '14:15,15:20,16:10').split(',').map(t => t.trim()).filter(Boolean);
+const CLASS_ENDS_ROOM = process.env.CLASS_ENDS_ROOM || '1ro';
+const FINAL_BEFORE_END_MS = 2 * 60 * 1000;
+const PLAN_FINAL_SEC = 44 * 60;
+const ART_OFFSET_MS = 3 * 3600 * 1000;
+
+function classPlan(sala, now) {
+  if (sala !== CLASS_ENDS_ROOM) return { scale: 1, endAt: null };
+  const art = new Date(now - ART_OFFSET_MS);
+  for (const t of CLASS_ENDS) {
+    const [h, m] = t.split(':').map(Number);
+    const endAt = Date.UTC(art.getUTCFullYear(), art.getUTCMonth(), art.getUTCDate(), h, m) + ART_OFFSET_MS;
+    const span = endAt - FINAL_BEFORE_END_MS - now;
+    // Only fit to a bell that leaves a sensible class (15 to 75 minutes); otherwise use the 45-minute plan.
+    if (span >= 15 * 60 * 1000 && span <= 75 * 60 * 1000) return { scale: span / 1000 / PLAN_FINAL_SEC, endAt };
+  }
+  return { scale: 1, endAt: null };
+}
+
+function startClass(r) {
+  if (!r.started) {
+    const plan = classPlan(r.sala, Date.now());
+    r.scale = plan.scale;
+    r.endAt = plan.endAt;
+  }
+  r.started = true;
+  r.autoStartAt = null;
+}
 const RESET_WHEN_EMPTY_MS = Number(process.env.RESET_WHEN_EMPTY_MS || 20 * 60 * 1000);
 const newClassId = () => Math.random().toString(36).slice(2, 10);
 
@@ -61,6 +91,8 @@ function newRoom(sala) {
     classId: newClassId(),
     autoStartAt: null,
     finalAt: null,
+    scale: 1,
+    endAt: null,
     lastKitchenAt: Date.now(),
     token: null,
     version: 0,
@@ -106,6 +138,7 @@ function view(r) {
     sala: r.sala,
     classId: r.classId,
     autoStartAt: r.autoStartAt,
+    endAt: r.endAt,
     serverNow: Date.now(),
     started: r.started,
     paused: r.paused,
@@ -160,10 +193,10 @@ function startEvent(r, type) {
 function setPhase(r, phase) {
   const p = PHASES.find(x => x.phase === phase);
   if (!p) return;
-  r.elapsed = Math.max(p.at + 1, 1);
+  r.elapsed = Math.max(p.at * r.scale + 1, 1);
   r.phase = phase;
   // Events scheduled before this point count as done, so jumping ahead does not fire them all at once.
-  for (const ev of EVENTS) if (ev.at < r.elapsed) r.evDone[ev.type] = true;
+  for (const ev of EVENTS) if (ev.at * r.scale < r.elapsed) r.evDone[ev.type] = true;
 }
 
 function checkEventCompletion(r) {
@@ -195,17 +228,19 @@ function tickRoom(r, dtSec) {
   let changed = false;
   const now = Date.now();
   if (onlineGroupIds(r).length) r.lastKitchenAt = now;
-  if (!r.started && r.autoStartAt && now >= r.autoStartAt) { r.started = true; r.autoStartAt = null; changed = true; }
+  if (!r.started && r.autoStartAt && now >= r.autoStartAt) { startClass(r); changed = true; }
   if (r.final && r.finalAt && now - r.finalAt > RESET_AFTER_FINAL_MS) { resetRoom(r, false); return true; }
   if (r.started && !r.final && now - r.lastKitchenAt > RESET_WHEN_EMPTY_MS) { resetRoom(r, false); return true; }
   if (r.started && !r.paused && !r.final) {
     r.elapsed += dtSec;
     let phase = 1;
-    for (const p of PHASES) if (r.elapsed >= p.at) phase = p.phase;
+    for (const p of PHASES) if (r.elapsed >= p.at * r.scale) phase = p.phase;
     if (phase > r.phase) { r.phase = phase; changed = true; }
     for (const ev of EVENTS) {
-      if (r.elapsed >= ev.at && !r.evDone[ev.type]) { startEvent(r, ev.type); changed = true; }
+      if (r.elapsed >= ev.at * r.scale && !r.evDone[ev.type]) { startEvent(r, ev.type); changed = true; }
     }
+    // The bell wins even if the clock was paused: the final always comes before the class ends.
+    if (r.endAt && now >= r.endAt - FINAL_BEFORE_END_MS && !r.evDone.final) { startEvent(r, 'final'); changed = true; }
   }
   const ev = r.event;
   if (ev) {
@@ -245,14 +280,14 @@ function handleAction(r, a) {
   }
   if (TEACHER_ACTIONS.has(type)) {
     if (!r.token || a.token !== r.token) return { status: 403, body: { ok: false, error: 'not the teacher' } };
-    if (type === 'start') { r.started = true; r.paused = false; r.autoStartAt = null; }
+    if (type === 'start') { startClass(r); r.paused = false; }
     else if (type === 'pause') r.paused = true;
     else if (type === 'resume') r.paused = false;
     else if (type === 'handsUp') r.handsUp = Boolean(a.on);
-    else if (type === 'setPhase') { setPhase(r, Number(a.phase)); r.started = true; }
+    else if (type === 'setPhase') { startClass(r); setPhase(r, Number(a.phase)); }
     else if (type === 'trigger') {
       if (!['giant', 'mice', 'allAtOnce', 'final'].includes(a.event)) return { status: 400, body: { ok: false } };
-      r.started = true;
+      startClass(r);
       startEvent(r, a.event);
     } else if (type === 'restart') {
       // Keep the teams that are connected, with their counters reset.
