@@ -56,6 +56,10 @@ The teacher wants something more recreational than Programitos for the last clas
 TDD: off. The project has no test setup and the user did not ask for one.
 
 ## Progress
+- 2026-12-01 ~11:40 ART: board load.
+  - With 13 teams, a burst of 180 plates froze the board page, because every state message redrew everything with heavy SVG. Redraws are now throttled to 1/s, and the team row only redraws on change.
+  - The thermometer is about 25 plates × online kitchens; it refills and awards a big star when full.
+  - Load test with 13 teams and 520 plates: responsive, no overflow (the plates grid shows only what fits).
 - 2026-12-01 ~11:10 ART: dish continuity between stations. What a station produces flies in an arc to the next one:
   - oven → board beside the plate, and the counter recipe uses that ingredient;
   - counter → oven;
