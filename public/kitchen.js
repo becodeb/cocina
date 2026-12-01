@@ -760,13 +760,35 @@
       </div><div class="trayRow box" id="trayRow">${slots}</div></div>`;
   }
 
+  // Where the arrows placed so far would take the robot: footprints on the grid before pressing play,
+  // a cross where it would bump, and a tick on the fridge when the plan gets there.
+  function robotTrace(st) {
+    const D = { L: [-1, 0], R: [1, 0], U: [0, -1], D: [0, 1] };
+    const marks = {};
+    let pos = st.start.slice(), reaches = false;
+    for (const d of st.program) {
+      const n = [pos[0] + D[d][0], pos[1] + D[d][1]];
+      const out = n[0] < 0 || n[1] < 0 || n[0] >= st.cols || n[1] >= st.rows;
+      const hit = st.obstacle && n[0] === st.obstacle[0] && n[1] === st.obstacle[1];
+      if (out || hit) { marks[(hit ? n : pos).join()] = { bad: true, d }; break; }
+      pos = n;
+      if (n[0] === st.fridge[0] && n[1] === st.fridge[1]) { reaches = true; break; }
+      marks[n.join()] = { d };
+    }
+    return { marks, reaches };
+  }
   function renderRobot(stage, st) {
+    const tr = st.running || st.got ? { marks: {}, reaches: false } : robotTrace(st);
     let cells = '';
     for (let r = 0; r < st.rows; r++) for (let c = 0; c < st.cols; c++) {
-      let inner = '';
-      if (c === st.fridge[0] && r === st.fridge[1]) inner = pic('fridge', { item: st.got ? null : st.item });
+      let inner = '', cls = '';
+      const m = tr.marks[c + ',' + r];
+      if (c === st.fridge[0] && r === st.fridge[1]) { inner = pic('fridge', { item: st.got ? null : st.item }); cls = ' goal' + (tr.reaches ? ' reached' : ''); }
       else if (st.obstacle && c === st.obstacle[0] && r === st.obstacle[1]) inner = pic('box');
-      cells += `<div class="cell">${inner}</div>`;
+      else if (c === st.start[0] && r === st.start[1]) cls = ' home';
+      if (m && m.bad) inner += '<span class="trace bad"></span>';
+      else if (m) inner += `<span class="trace">${pic('arrow', m.d)}</span>`;
+      cells += `<div class="cell${cls}">${inner}</div>`;
     }
     const slots = Array.from({ length: 6 }, (_, i) => {
       const d = st.program[i];

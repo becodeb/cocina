@@ -278,3 +278,13 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ctl.wait { filter: grayscale(1); opacity: .4; box-shadow: none; transform: scale(.94); }
 .ctl.back { animation: colorBack .45s ease; }
 @keyframes colorBack { 0% { filter: grayscale(1); transform: scale(.94); } 60% { transform: scale(1.06); } 100% { filter: none; transform: scale(1); } }
+/* Robot helper: the goal pulses, the start is marked, and the arrows leave footprints before play. */
+.grid .cell.goal { border-color: #e2a400; box-shadow: 0 0 0 4px rgba(242, 184, 0, .55); animation: goalPulse 1s ease-in-out infinite alternate; }
+.grid .cell.goal.reached { border-color: #3f9b48; box-shadow: 0 0 0 5px rgba(95, 191, 106, .7); animation: none; }
+.grid .cell.home { border-style: dashed; border-color: rgba(91, 156, 240, .8); }
+.grid .cell .trace { position: absolute; inset: 26%; opacity: .5; }
+.grid .cell .trace svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.grid .cell .trace.bad { inset: 18%; opacity: 1; }
+.grid .cell .trace.bad::before, .grid .cell .trace.bad::after { content: ""; position: absolute; left: 45%; top: -5%; width: 10%; height: 110%; background: #e5533d; border-radius: 6px; transform: rotate(45deg); }
+.grid .cell .trace.bad::after { transform: rotate(-45deg); }
+@keyframes goalPulse { from { box-shadow: 0 0 0 2px rgba(242, 184, 0, .4); } to { box-shadow: 0 0 0 7px rgba(242, 184, 0, .7); } }
