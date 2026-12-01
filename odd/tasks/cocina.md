@@ -56,6 +56,10 @@ The teacher wants something more recreational than Programitos for the last clas
 TDD: off. The project has no test setup and the user did not ask for one.
 
 ## Progress
+- 2026-12-01 ~10:40 ART: the teacher wanted burning back and real holding.
+  - Final oven: everyone holds (flames per kid). Letting go in the green cooks it; holding past the green burns it, with smoke and a retry. The gauge pulses in the green.
+  - Test rooms get a "prueba: apretar todos" button for mouse testing.
+  - Checked with touch pointers (release in green → done) and the test button (hold too long → burnt → reset). Deployed.
 - 2026-12-01 ~10:10 ART: the teacher found the oven confusing: they held the left button, the hand kept pointing at it, and they did not know when to release.
   - Changed it to hold-together: a flame per kid, the needle climbs while everyone holds, and reaching green cooks it. There is no release timing and no burning. The guiding hand moves to the buttons not yet pressed.
   - Checked locally with two simultaneous touch pointers: one flame lit and the hand moved to the right; with both held, the oven cooked and the order moved on to the counter. The new version is live.
