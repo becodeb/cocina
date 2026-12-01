@@ -56,6 +56,9 @@ The teacher wants something more recreational than Programitos for the last clas
 TDD: off. The project has no test setup and the user did not ask for one.
 
 ## Progress
+- 2026-12-01 ~10:10 ART: the teacher found the oven confusing: they held the left button, the hand kept pointing at it, and they did not know when to release.
+  - Changed it to hold-together: a flame per kid, the needle climbs while everyone holds, and reaching green cooks it. There is no release timing and no burning. The guiding hand moves to the buttons not yet pressed.
+  - Checked locally with two simultaneous touch pointers: one flame lit and the hand moved to the right; with both held, the oven cooked and the order moved on to the counter. The new version is live.
 - 2026-12-01 09:42 ART: classes fit to the bell times 14:15, 15:20 and 16:10 (room `1ro` only).
   - The final lands 2 min before the bell, even if the clock was paused, and the room resets 3 min after it for the next division, on the same computers.
   - The board counts down to the bell.
