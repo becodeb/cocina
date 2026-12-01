@@ -12,6 +12,9 @@
     turtle: '#8bbf5a', dino: '#6cc4a1', cat: '#b9b1a8', monkey: '#a8714a', owl: '#a7825c', bee: '#f5c400'
   };
   const PHASE_NAMES = ['Mesada', 'Horno de a dos', 'Máquina de repetir', 'Receta de memoria', 'Robot ayudante', 'Cinta de frutas', 'Todo mezclado'];
+  // Machines the teacher can switch off (index in PHASE_NAMES / machine icon number, station id).
+  const SWITCHES = [[2, 'oven'], [3, 'repeat'], [4, 'memory'], [5, 'robot'], [6, 'belt'], [7, 'pattern']];
+  const SWITCH_NAMES = { pattern: '¿Cómo sigue?' };
 
   const TKEY = 'cocina-teacher-' + Net.sala;
   let token = Net.store(TKEY);
@@ -57,11 +60,14 @@
     if (!q('#panel').hidden) renderPanel();
   }
 
+  let lastOffKey = '';
   function renderMachines() {
-    if (s.phase === lastPhase && q('#machines').children.length) return;
+    const offKey = (s.disabled || []).join();
+    if (s.phase === lastPhase && offKey === lastOffKey && q('#machines').children.length) return;
+    lastOffKey = offKey;
     const prev = lastPhase;
     lastPhase = s.phase;
-    q('#machines').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(i => `<span class="${i > s.phase ? 'locked' : ''}${i === s.phase && prev && prev < s.phase ? ' new' : ''}" title="${PHASE_NAMES[i - 1]}">${pic('machineIcon', i)}</span>`).join('');
+    q('#machines').innerHTML = [1, 2, 3, 4, 5, 6, 7].map(i => `<span class="${i > s.phase ? 'locked' : ''}${i === s.phase && prev && prev < s.phase ? ' new' : ''}" title="${PHASE_NAMES[i - 1]}" data-off="${SWITCHES.some(([n, id]) => n === i && (s.disabled || []).includes(id)) ? 1 : 0}">${pic('machineIcon', i)}</span>`).join('');
     if (prev && prev < s.phase) Sfx.fanfare();
   }
 
@@ -208,7 +214,7 @@
     const kitchenUrl = `${origin}/${sala === '1ro' ? '' : '?sala=' + sala}`;
     const boardUrl = `${origin}/pizarron${sala === '1ro' ? '' : '?sala=' + sala}`;
     if (!isTeacher) {
-      p.innerHTML = `<button class="close" data-p="close" aria-label="Cerrar">${pic('erase')}</button><h2>Botones de la seño</h2>
+      p.innerHTML = `<button class="close" data-p="close" aria-label="Cerrar">${pic('erase')}</button><h2>Botones del profe</h2>
         <p>Esta sala ya la maneja otra compu.</p>
         <div class="row"><button class="pb main" data-p="takeover">Manejar la clase desde esta compu</button></div>
         <p class="note">O usá una sala nueva: el pizarrón en <code>${origin}/pizarron?sala=otra</code> y las compus en <code>${origin}/?sala=otra</code>.</p>`;
@@ -219,10 +225,11 @@
     const startBtn = !st.started ? `<button class="pb main" data-p="start">Empezar la clase</button>`
       : st.paused ? `<button class="pb main" data-p="resume">Seguir el reloj</button>` : `<button class="pb" data-p="pause">Pausar el reloj</button>`;
     p.innerHTML = `<button class="close" data-p="close" aria-label="Cerrar">${pic('erase')}</button>
-      <h2>Botones de la seño</h2>
+      <h2>Botones del profe</h2>
       <div class="row"><b>Clase</b>${startBtn}
         <button class="pb${st.handsUp ? ' on' : ''}" data-p="hands"><span class="ic">${pic('raisedHands')}</span>${st.handsUp ? 'Seguir jugando' : 'Manos arriba (pausar compus)'}</button></div>
       <div class="row"><b>Máquina</b>${PHASE_NAMES.map((n, i) => `<button class="pb${st.phase === i + 1 ? ' on' : ''}" data-p="phase" data-v="${i + 1}"><span class="ic">${pic('machineIcon', i + 1)}</span>${n}</button>`).join('')}</div>
+      <div class="row"><b>Apagar máquinas</b>${SWITCHES.map(([i, id]) => { const off = (st.disabled || []).includes(id); return `<button class="pb${off ? ' offm' : ''}" data-p="toggle" data-v="${id}"><span class="ic">${pic('machineIcon', i)}</span>${SWITCH_NAMES[id] || PHASE_NAMES[i - 1]}${off ? ' (apagada)' : ''}</button>`; }).join('')}</div>
       <div class="row"><b>Eventos</b>
         <button class="pb" data-p="ev" data-v="giant"><span class="ic">${pic('machineIcon', 7)}</span>Torta gigante</button>
         <button class="pb" data-p="ev" data-v="mice"><span class="ic">${pic('mouse')}</span>Ratones</button>
@@ -247,6 +254,7 @@
     else if (a === 'hands') teacher('handsUp', { on: !(s && s.handsUp) });
     else if (a === 'phase') teacher('setPhase', { phase: Number(b.dataset.v) });
     else if (a === 'ev') teacher('trigger', { event: b.dataset.v });
+    else if (a === 'toggle') teacher('toggleStation', { station: b.dataset.v });
     else if (a === 'restart') {
       if (!confirmRestart) { confirmRestart = true; renderPanel(); setTimeout(() => { confirmRestart = false; renderPanel(); }, 4000); return; }
       confirmRestart = false;

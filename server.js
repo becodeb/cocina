@@ -93,6 +93,7 @@ function newRoom(sala) {
     finalAt: null,
     scale: 1,
     endAt: null,
+    disabled: [],
     lastKitchenAt: Date.now(),
     token: null,
     version: 0,
@@ -139,6 +140,7 @@ function view(r) {
     classId: r.classId,
     autoStartAt: r.autoStartAt,
     endAt: r.endAt,
+    disabled: r.disabled,
     serverNow: Date.now(),
     started: r.started,
     paused: r.paused,
@@ -215,8 +217,9 @@ function checkEventCompletion(r) {
 }
 
 function resetRoom(r, keepOnlineTeams) {
-  const keep = { token: r.token, clients: r.clients, online: r.online, groups: r.groups };
-  Object.assign(r, newRoom(r.sala), { token: keep.token, clients: keep.clients, online: keep.online });
+  const keep = { token: r.token, clients: r.clients, online: r.online, groups: r.groups, disabled: r.disabled };
+  // Machines the teacher switched off stay off for the next division too.
+  Object.assign(r, newRoom(r.sala), { token: keep.token, clients: keep.clients, online: keep.online, disabled: keep.disabled });
   if (keepOnlineTeams) {
     for (const [id, g] of Object.entries(keep.groups)) {
       if ((keep.online[id] || 0) > 0) r.groups[id] = { id, kids: g.kids, cid: g.cid, plates: 0 };
@@ -268,7 +271,8 @@ setInterval(() => {
 
 // ---------- actions ----------
 
-const TEACHER_ACTIONS = new Set(['start', 'pause', 'resume', 'handsUp', 'setPhase', 'trigger', 'restart']);
+const TEACHER_ACTIONS = new Set(['start', 'pause', 'resume', 'handsUp', 'setPhase', 'trigger', 'restart', 'toggleStation']);
+const SWITCHABLE = ['oven', 'repeat', 'memory', 'robot', 'belt', 'pattern'];
 
 function handleAction(r, a) {
   const type = a.type;
@@ -289,6 +293,9 @@ function handleAction(r, a) {
       if (!['giant', 'mice', 'allAtOnce', 'final'].includes(a.event)) return { status: 400, body: { ok: false } };
       startClass(r);
       startEvent(r, a.event);
+    } else if (type === 'toggleStation') {
+      if (!SWITCHABLE.includes(a.station)) return { status: 400, body: { ok: false } };
+      r.disabled = r.disabled.includes(a.station) ? r.disabled.filter(x => x !== a.station) : r.disabled.concat(a.station);
     } else if (type === 'restart') {
       // Keep the teams that are connected, with their counters reset.
       resetRoom(r, true);

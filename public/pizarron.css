@@ -72,3 +72,6 @@
 .panel .teamsMini span.off { opacity: .2; filter: grayscale(1); }
 .thermoBox .fulls { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; min-height: 4vh; max-width: 100%; }
 .thermoBox .fulls span { width: 4.2vh; aspect-ratio: 1; animation: pop .6s ease; }
+#machines span[data-off="1"] { position: relative; opacity: .3; filter: grayscale(1); }
+#machines span[data-off="1"]::after { content: ""; position: absolute; left: 5%; right: 5%; top: 48%; height: 5px; background: #e5533d; border-radius: 4px; transform: rotate(-35deg); }
+.pb.offm { opacity: .55; text-decoration: line-through; }

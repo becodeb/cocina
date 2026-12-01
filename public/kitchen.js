@@ -164,15 +164,24 @@
   }
 
   let forcedTemplate = null;
+  // The teacher can switch machines off from the board; orders that need them are skipped.
+  function offStations() { return new Set((srv && srv.disabled) || []); }
+  function allowed(t) {
+    const off = offStations();
+    if (!off.size) return true;
+    if (!t.uses) t.uses = t.make().map(x => x.type);
+    return !t.uses.some(u => off.has(u));
+  }
   function pickTemplate() {
     if (forcedTemplate) { const f = TEMPLATES.find(t => t.id === forcedTemplate); forcedTemplate = null; if (f) return f; }
     const phase = phaseNow();
     if (featurePhase && featurePhase <= phase) {
-      const f = TEMPLATES.find(t => t.phase === featurePhase && !t.minSkill);
+      const f = TEMPLATES.find(t => t.phase === featurePhase && !t.minSkill && allowed(t));
       featurePhase = 0;
       if (f) return f;
     }
-    const pool = TEMPLATES.filter(t => t.phase <= phase && (!t.minSkill || K.skill >= t.minSkill) && t.id !== lastTemplate);
+    let pool = TEMPLATES.filter(t => t.phase <= phase && (!t.minSkill || K.skill >= t.minSkill) && t.id !== lastTemplate && allowed(t));
+    if (!pool.length) pool = TEMPLATES.filter(t => t.id === 'sandwich');
     const usable = pool.filter(t => !(t.rare && ordersSincePattern < 5));
     let total = 0;
     const weights = usable.map(t => {
@@ -211,7 +220,7 @@
     let stations, dish, template, guest, giant = false;
     if (giantWanted()) {
       giant = true;
-      stations = [oven('bizcochuelo'), counter('cake')];
+      stations = offStations().has('oven') ? [counter('cake')] : [oven('bizcochuelo'), counter('cake')];
       dish = 'cake'; template = 'giant'; guest = 'giant';
     } else {
       const t = pickTemplate();
@@ -1406,7 +1415,8 @@
     if (overlayMode === 'arrival') return;
     if (s.phase > K.seenPhase) {
       K.seenPhase = s.phase; persist();
-      if (s.phase >= 2) { showArrival(s.phase); return; }
+      const PHASE_STATION = { 2: 'oven', 3: 'repeat', 4: 'memory', 5: 'robot', 6: 'belt' };
+      if (s.phase >= 2 && !offStations().has(PHASE_STATION[s.phase])) { showArrival(s.phase); return; }
     }
 
     const ev = s.event;
