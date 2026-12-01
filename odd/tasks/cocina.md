@@ -39,10 +39,10 @@ The teacher wants something more recreational than Programitos for the last clas
 - Deploy: Coolify at coolify.becode.com.ar. The `*.becode.com.ar` wildcard already points there.
 
 ## Tasks
-- [x] T1 Server: static files, rooms, SSE state, actions, schedule. (The Dockerfile is the parent's, 497a4a2; compose is still pending under T4.)
+- [x] T1 Server: static files, rooms, SSE state, actions, schedule. (The Dockerfile is the parent's, 497a4a2. No compose: Coolify uses the dockerfile build pack.)
 - [x] T2 Kitchen client: drawings library (crayon SVG) plus counter, oven, repeat machine, memory, robot, fruit belt, pattern, table rewards, coop events.
 - [x] T3 Projector page and teacher controls.
-- [ ] T4 Deploy to cocina.becode.com.ar and run a check against the live site.
+- [x] T4 Deploy to cocina.becode.com.ar and run a check against the live site.
 
 ## Route
 - T1–T3: delegated direct (one fork writer, because they touch 2+ non-trivial files).
@@ -56,6 +56,10 @@ The teacher wants something more recreational than Programitos for the last clas
 TDD: off. The project has no test setup and the user did not ask for one.
 
 ## Progress
+- 2026-12-01 00:02 ART (T4): Coolify app `fqgskobp55ndknlal0hgieam`, dockerfile build pack, branch `feat/cocina`, deployed 26dd875.
+  - `/health` returned ok after 90 s.
+  - The e2e script ran against https://cocina.becode.com.ar in room `prueba3`. Every phase and station came up (counter, oven, repeat, memory, robot, belt, pattern). Every teacher action returned 200.
+  - Giant cake and all-at-once reached the board over SSE through Cloudflare, plates were 17, and there were no page errors.
 - 2026-11-30: scope and style approved; feature document created.
 - 2026-11-30: T1–T3 done in 45289f1 (server), 121542d (kitchen) and 7ee90de (board).
   - Evidence: `node --check` passes on all JS files.
@@ -74,4 +78,4 @@ TDD: off. The project has no test setup and the user did not ask for one.
 - Teacher takeover: a second browser can take the room from the board's teacher panel ("Manejar la clase desde esta compu").
 
 ## Next step
-T4: deploy (compose plus Coolify app) and run the live check.
+The teacher tries it on a school computer before the 13:30 class (real touch, speed, sound). No deploys during class.
