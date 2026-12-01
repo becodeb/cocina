@@ -274,3 +274,7 @@ svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .carryFly .flyRow svg { width: 30%; }
 .carryTray { position: absolute; left: 6%; bottom: 14%; width: min(16%, 13vh); aspect-ratio: 1; display: flex; align-items: center; justify-content: center; padding: 8px; background: #f3e2c7; border: 3px solid #3b3631; border-radius: 18px; box-shadow: 0 4px 0 rgba(59, 54, 49, .25); }
 .carryTray svg { width: 100%; }
+/* Memory recipe: grey while the card is showing, colour comes back when it flips. */
+.ctl.wait { filter: grayscale(1); opacity: .4; box-shadow: none; transform: scale(.94); }
+.ctl.back { animation: colorBack .45s ease; }
+@keyframes colorBack { 0% { filter: grayscale(1); transform: scale(.94); } 60% { transform: scale(1.06); } 100% { filter: none; transform: scale(1); } }

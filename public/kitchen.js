@@ -633,7 +633,9 @@
     if (st.type === 'counter' || st.type === 'memory') {
       const mine = BINS[st.kind].filter((_, i) => i % K.kids === k);
       const next = st.recipe[st.placed];
-      return mine.map(ing => `<button class="ctl" data-act="ing" data-id="${ing}" aria-label="${ing}">${pic('ing', { id: ing })}${guide && ing === next && !(st.memory && now() < st.revealUntil) ? guideHand(true) : ''}</button>`).join('');
+      // While the memory card is showing, the ingredients turn grey: it is time to look, not to tap.
+      const looking = st.memory && now() < st.revealUntil;
+      return mine.map(ing => `<button class="ctl${looking ? ' wait' : st.memory && now() < (st.backUntil || 0) ? ' back' : ''}" data-act="ing" data-id="${ing}" aria-label="${ing}">${pic('ing', { id: ing })}${guide && ing === next && !looking ? guideHand(true) : ''}</button>`).join('');
     }
     if (st.type === 'oven') {
       return `<button class="ctl big" data-hold="${k}" data-ctx="station" aria-label="Mantener apretado">${pic('hand', ['#ffd2c4', '#cfe2fb', '#cdeccf'][k])}${guide ? guideHand(true) : ''}</button>`;
@@ -857,6 +859,19 @@
     } else {
       bounceOff(btn, pic('ing', { id: ing }));
       mistake();
+      // Memory: after two wrong tries the card shows again, so they learn to remember instead of guessing.
+      if (st.memory) {
+        st.wrong = (st.wrong || 0) + 1;
+        if (st.wrong >= 2) {
+          st.wrong = 0;
+          setTimeout(() => {
+            if (station() !== st) return;
+            st.revealUntil = now() + 2600 + st.recipe.length * 300;
+            st.revealShown = true;
+            renderBubble(); renderSides();
+          }, 500);
+        }
+      }
     }
   }
   function bounceOff(btn, art) {
@@ -1406,7 +1421,7 @@
             const bar = q('#revealBar');
             const total = 4000 + st.recipe.length * 400;
             if (bar) bar.style.transform = `scaleX(${Math.max(0, (st.revealUntil - t) / total)})`;
-            if (t >= st.revealUntil && st.revealShown !== false) { st.revealShown = false; renderBubble(); renderSides(); }
+            if (t >= st.revealUntil && st.revealShown !== false) { st.revealShown = false; st.backUntil = t + 500; renderBubble(); renderSides(); }
             if (t < st.revealUntil) st.revealShown = true;
           }
         }
